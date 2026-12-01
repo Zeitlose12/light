@@ -36,17 +36,37 @@ public final class CosmeticPopup {
         sounded = false;
     }
 
+    /** Crew banners that wait for their turn (one at a time, never during an animation). */
+    private static final java.util.ArrayDeque<String[]> QUEUE = new java.util.ArrayDeque<>();
+
     public static void crewDrop(String name, String drop) {
         Minecraft.getInstance().execute(() -> {
-            theme = null;
-            crewName = name;
-            crewDrop = drop;
-            startMs = System.currentTimeMillis();
-            sounded = false;
+            if (QUEUE.size() < 8) QUEUE.addLast(new String[]{name, drop});
         });
     }
 
     public static void render(GuiGraphicsExtractor ctx, DeltaTracker delta) {
+        boolean blocked = false;
+        try {
+            blocked = Spoiler.blocking();
+        } catch (Throwable ignored) {
+        }
+        if (blocked) {
+            // spoiler protection: nothing shows during a gambling animation; a running pop-up starts over afterwards
+            if (startMs >= 0) {
+                startMs = Math.max(startMs, System.currentTimeMillis());
+                sounded = false;
+            }
+            return;
+        }
+        if (startMs < 0 && !QUEUE.isEmpty()) {
+            String[] next = QUEUE.pollFirst();
+            theme = null;
+            crewName = next[0];
+            crewDrop = next[1];
+            startMs = System.currentTimeMillis();
+            sounded = false;
+        }
         if (startMs < 0) return;
         long t = System.currentTimeMillis() - startMs;
         if (t < 0) return;

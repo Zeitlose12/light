@@ -5,11 +5,11 @@
 ### 🎰 Gambling
 - **🌋 Lava** *(testing)* – Lord Jawbus, Thunder, Ragnarok, Plhlegblast
 - **🎃 Spooky** *(testing)* – Grim Reaper
-- **❄️ Winter** *(testing)* – Yeti, Reindrake
+- **❄️ Winter** – Yeti as a test animation (only with Debug log on)
 - **💰 Drop prices** from SkyCofl in the result
 - **Gameplay corner** – your game stays visible, small in a corner
 - **Bobber timer** and a soft **bite ping** during every animation (also Wiki Tiki & Titanoboa)
-- **Spoiler-free** – chat, titles, other HUDs and game sound pause while an animation runs
+- **Spoiler-free** – chat, titles, other HUDs and game sound pause while an animation runs; a drop message that arrives just before an animation starts is hidden too, and the Light Crew banner waits until the animation is over
 - Every mob: on/off, speed and a preview button
 
 ### 🎣 HUDs
@@ -18,6 +18,7 @@
 - **Bestiary ranking** – your place for a mob of your choice, e.g. *Wiki Tiki #3,012 ↑37*, with a reminder when it's older than 7 days
 - **Sack value** – what your sacks are worth
 - **HUDs tab** – every HUD on/off and movable, hidden while your inventory or a chest is open (or shown)
+- **Move all HUDs** – every Light HUD on one screen to drag and resize (button in the HUDs tab or `/light edit`)
 
 ### 🧮 Drop calculator
 - **Calculator** tab – pick a drop from a **drop-down list** (grouped by sea creature, scroll over it to flip through)

@@ -65,6 +65,12 @@ public final class FishStats {
         return now - lastRod < 15_000L;
     }
 
+    /** Rod in the hand in the last few minutes (sea creature fights can take a while). */
+    public static boolean fishedRecently(Minecraft mc, long ms) {
+        fishingNow(mc);
+        return System.currentTimeMillis() - lastRod < ms;
+    }
+
     public static boolean marina() {
         return marinaApi || marinaTab;
     }

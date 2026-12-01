@@ -83,6 +83,11 @@ implements ClientModInitializer {
         com.skymaxx.tiki.light.LavaScene.onChat(message, overlay);
         com.skymaxx.tiki.light.SackValue.onChat(message, overlay);
         try {
+            com.skymaxx.tiki.light.Spoiler.onChat(message, overlay);
+        } catch (Throwable t) {
+            LOGGER.warn("[Light] spoiler chat failed", t);
+        }
+        try {
             com.skymaxx.tiki.light.Calc.onChat(message, overlay);
         } catch (Throwable t) {
             LOGGER.warn("[Light] calc chat failed", t);
@@ -188,7 +193,7 @@ implements ClientModInitializer {
                 return (ctx, delta) -> {
                     boolean hide = false;
                     try {
-                        hide = com.skymaxx.tiki.light.LavaScene.hidesChat();
+                        hide = com.skymaxx.tiki.light.LavaScene.hidesChat() || com.skymaxx.tiki.light.Spoiler.hidesChat();
                     } catch (Throwable ignored) {
                     }
                     if (!hide) inner.extractRenderState(ctx, delta);

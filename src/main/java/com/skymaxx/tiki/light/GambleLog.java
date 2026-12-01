@@ -19,11 +19,11 @@ import net.fabricmc.loader.api.FabricLoader;
  * /light test ...) live only in memory and never touch the real log, stats or achievements.
  */
 public final class GambleLog {
-    public static final String[] MOBS = {"jawbus", "thunder", "ragnarok", "plhlegblast", "grim", "yeti", "reindrake"};
+    public static final String[] MOBS = {"jawbus", "thunder", "ragnarok", "plhlegblast", "grim", "yeti"};
     public static final String[] LAVA = {"jawbus", "thunder", "ragnarok", "plhlegblast"};
     /** Every mob in the Journal (Wiki Tiki and Titanoboa only log their results, their animations are SkyMaxx's). */
-    public static final String[] JOURNAL = {"tiki", "boa", "jawbus", "thunder", "ragnarok", "plhlegblast", "grim", "yeti", "reindrake"};
-    public static final String[] JOURNAL_NAMES = {"Wiki Tiki", "Titanoboa", "Lord Jawbus", "Thunder", "Ragnarok", "Plhlegblast", "Grim Reaper", "Yeti", "Reindrake"};
+    public static final String[] JOURNAL = {"tiki", "boa", "jawbus", "thunder", "ragnarok", "plhlegblast", "grim", "yeti"};
+    public static final String[] JOURNAL_NAMES = {"Wiki Tiki", "Titanoboa", "Lord Jawbus", "Thunder", "Ragnarok", "Plhlegblast", "Grim Reaper", "Yeti"};
 
     /** Worth a page in the Journal: a real drop from the board, no cheap filler (Thunder Fragment, Rampart armor...). */
     public static boolean worthy(Entry e) {
@@ -187,7 +187,6 @@ public final class GambleLog {
             {"yeti", "Yeti", "Baby Yeti", 41_000_000L, 137L, true},
             {"plhlegblast", "Plhlegblast", null, -1L, 9L, false},
             {"grim", "Grim Reaper", "Deep Sea Orb", 6_900_000L, 9L, false},
-            {"reindrake", "Reindrake", "Iceberg Dye", 35_500_000L, 61L, true},
         };
         long now = System.currentTimeMillis();
         for (int i = 0; i < demo.length; i++) {

@@ -45,7 +45,6 @@ public enum Achievements {
     BUBBLE_POPPER(Category.LAVA, "Bubble Popper", "Get a drop from Plhlegblast", s -> GambleLog.dropped("plhlegblast", null)),
     HARVEST_MOON(Category.FESTIVALS, "Harvest Moon", "Get a drop from the Grim Reaper", s -> GambleLog.dropped("grim", null)),
     CLAW_MASTER(Category.FESTIVALS, "Claw Master", "Get a drop from the Yeti", s -> GambleLog.dropped("yeti", null)),
-    UNWRAPPED(Category.FESTIVALS, "Unwrapped", "Get a drop from the Reindrake", s -> GambleLog.dropped("reindrake", null)),
     TEN_MILLION(Category.GAMBLING, "Ten Million Club", "One gambling drop worth 10,000,000 coins", s -> GambleLog.bestPrice() >= 10_000_000L),
     HIGH_ROLLER(Category.GAMBLING, "High Roller", "100,000,000 coins from gambling drops", s -> GambleLog.total(false) >= 100_000_000L),
     PATIENCE(Category.GAMBLING, "Patience", "50 lava mobs of one kind without a drop", s -> GambleLog.longestDry(GambleLog.LAVA) >= 50),
@@ -76,7 +75,8 @@ public enum Achievements {
     }
 
     private static boolean fullSweep() {
-        for (String m : GambleLog.MOBS) if (!GambleLog.dropped(m, null)) return false;
+        // the Yeti is a debug-only test animation now, so it does not count here
+        for (String m : new String[]{"jawbus", "thunder", "ragnarok", "plhlegblast", "grim"}) if (!GambleLog.dropped(m, null)) return false;
         return true;
     }
 

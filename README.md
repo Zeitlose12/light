@@ -36,8 +36,7 @@ Every kill plays a little game of chance that lands on the drop you **really** g
 | 🔥 **Ragnarok** | Bounty shooting gallery |
 | 🫧 **Plhlegblast** | Jelly bubbles |
 | 🎃 **Grim Reaper** | The scythe opens a grave |
-| ❄️ **Yeti** | Ice claw machine |
-| 🐉 **Reindrake** | Gift shuffle |
+| ❄️ **Yeti** *(test, Debug only)* | Ice claw machine |
 
 - 💰 **Drop prices** from SkyCofl right in the result
 - 🎮 **Gameplay corner** – your game stays visible, small in a corner
@@ -97,6 +96,7 @@ All small, all movable, all on/off.
 | Command | What it does |
 |---|---|
 | `/light` | Opens the menu |
+| `/light edit` | Move all HUDs at once |
 | `/light pvcheck` | Shows which sea creatures Light found in `/pv` |
 | `/tikipreview` | Test Wiki Tiki animation |
 | `/boapreview` | Test Titanoboa animation |

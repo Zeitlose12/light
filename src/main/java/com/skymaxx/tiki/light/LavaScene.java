@@ -185,8 +185,8 @@ public final class LavaScene {
             case "thunder" -> c.lavaGambleThunder;
             case "ragnarok" -> c.lavaGambleRagnarok;
             case "grim" -> c.gambleGrimReaper;
-            case "yeti" -> c.gambleYeti;
-            case "reindrake" -> c.gambleReindrake;
+            case "yeti" -> c.gambleYeti && c.debug; // buggy (also starts on other winter mobs): debug only
+            case "reindrake" -> false; // removed
             default -> c.lavaGamblePlhlegblast;
         };
     }

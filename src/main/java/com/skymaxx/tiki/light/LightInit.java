@@ -47,6 +47,8 @@ public final class LightInit implements ClientModInitializer {
                 .then(ClientCommands.literal("history").executes(c -> LightInit.testHistory()))
                 .then(ClientCommands.literal("clear").executes(c -> LightInit.testClear())))
             .then(ClientCommands.literal("journal").executes(c -> LightInit.openJournal()))
+            .then(ClientCommands.literal("edit").executes(c -> LightInit.openHudEditor()))
+            .then(ClientCommands.literal("huds").executes(c -> LightInit.openHudEditor()))
             .then(ClientCommands.literal("testtheme").then(ClientCommands.argument("theme", StringArgumentType.word()).suggests((c, b) -> {
                 for (Theme t : Theme.values()) b.suggest(t.name().toLowerCase(Locale.ROOT));
                 return b.buildFuture();
@@ -133,7 +135,7 @@ public final class LightInit implements ClientModInitializer {
         });
     }
 
-    private static final String[] ANIMS = {"jawbus", "thunder", "ragnarok", "plhlegblast", "grim", "yeti", "reindrake"};
+    private static final String[] ANIMS = {"jawbus", "thunder", "ragnarok", "plhlegblast", "grim", "yeti"};
 
     /** Debug only: plays a lava scene with a made-up drop. Nothing is counted. */
     private static int testAnim(String which, boolean loot) {
@@ -145,7 +147,7 @@ public final class LightInit implements ClientModInitializer {
         switch (key) {
             default:
                 if (!LavaScene.test(key, loot)) {
-                    TikiGambleClient.chat("\u00a7c[Light] Unknown: " + which + " (jawbus, thunder, ragnarok, plhlegblast, grim, yeti, reindrake)");
+                    TikiGambleClient.chat("\u00a7c[Light] Unknown: " + which + " (jawbus, thunder, ragnarok, plhlegblast, grim, yeti)");
                     return 0;
                 }
         }
@@ -228,6 +230,12 @@ public final class LightInit implements ClientModInitializer {
         if (!needDebug("clear test data")) return 0;
         GambleLog.clearTest();
         TikiGambleClient.chat("\u00a78[Light] Test entries removed. Your real history is untouched.");
+        return 1;
+    }
+
+    private static int openHudEditor() {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        mc.execute(() -> mc.gui.setScreen(new HudEditor(null)));
         return 1;
     }
 

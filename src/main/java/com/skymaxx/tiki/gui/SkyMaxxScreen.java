@@ -439,13 +439,12 @@ extends Screen {
     }
 
     private int buildWinter(int x, int y, int w) {
-        y = this.note(y, "\u00a77Yeti and Reindrake - always your real drop.");
+        y = this.note(y, "\u00a77Yeti - test animation, only with \"Debug log\" on (General).");
         y = this.toggle(x, y, w, "Winter Fishing", () -> this.cfg.winterGambleEnabled, v -> {
             this.cfg.winterGambleEnabled = v;
         });
         y = this.note(y + 4, "\u00a78Mob  \u00b7  Speed  \u00b7  Preview");
-        y = this.mobRow(x, y, w, "yeti", "Yeti", () -> this.cfg.gambleYeti, v -> this.cfg.gambleYeti = v, false);
-        y = this.mobRow(x, y, w, "reindrake", "Reindrake", () -> this.cfg.gambleReindrake, v -> this.cfg.gambleReindrake = v, false);
+        y = this.mobRow(x, y, w, "yeti", "Yeti §8(Debug)", () -> this.cfg.gambleYeti, v -> this.cfg.gambleYeti = v, true);
         return y;
     }
 
@@ -893,6 +892,11 @@ extends Screen {
     private int buildHuds(int x, int y, int w) {
         y = this.note(y, "\u00a77Every HUD: switch it on or off, then \u00a7e\u271c Move\u00a77 to drag it");
         y = this.note(y, "\u00a77and scroll to resize. Right-click resets.");
+        this.rows.add(new Row((AbstractWidget)LightButton.create((Component)Component.literal("\u00a7e\u271c Move all HUDs"), b -> {
+            if (this.minecraft != null) this.minecraft.gui.setScreen((Screen)new com.skymaxx.tiki.light.HudEditor((Screen)this));
+        }).bounds(x, y + 2, w, 20).build(), y + 2));
+        this.tip("Every Light HUD on one screen. Also: /light edit");
+        y += 26;
         y = this.heading(y, "Dye HUD");
         y = this.hudRow(x, y, w, "Dye HUD", () -> this.cfg.dyeHudEnabled, v -> this.cfg.dyeHudEnabled = v,
             () -> new com.skymaxx.tiki.light.dye.DyeHudEditScreen((Screen)this));
