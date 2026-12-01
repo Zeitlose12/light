@@ -43,6 +43,7 @@
 - **Cosmetics tab** with live theme previews
 - **7 new themes** – Halloween (free) and 6 unlocked by achievements, with a "New theme unlocked" pop-up
 - **💜 Light Crew** – 12 fishing lines and 11 bobbers with particles *(only visible to Light users)*, recognised by UUID, Supporter role
+- **Live crew looks** – a crew member's pick in the Cosmetics tab shows up for everyone within about a minute (Light's own small server, login checked by Mojang)
 - **Crew drop banner** for every board drop a crew member names in party chat – also custom drop messages from other mods
 - **Credits** page
 

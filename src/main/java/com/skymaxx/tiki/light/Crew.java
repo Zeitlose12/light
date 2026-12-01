@@ -147,6 +147,8 @@ public final class Crew {
             if (!c.crewCosmetics) return new int[]{0, 0};
             Member m = MEMBERS.get(key(owner.getUUID()));
             if (m == null) return new int[]{0, 0};
+            int[] live = CrewLive.look(m.uuid()); // their own pick from the Cosmetics tab (live server)
+            if (live != null) return new int[]{clamp(live[0], LINES.length), clamp(live[1], BOBBERS.length)};
             return new int[]{clamp(m.line(), LINES.length), clamp(m.bobber(), BOBBERS.length)};
         } catch (Throwable t) {
             return new int[]{0, 0};
@@ -317,6 +319,7 @@ public final class Crew {
                 }
             }
             particles(mc0);
+            CrewLive.tick();
         } catch (Throwable t) {
             TikiGambleClient.LOGGER.debug("[Light] crew particles failed", t);
         }

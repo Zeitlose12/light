@@ -610,6 +610,7 @@ extends Screen {
                 if (!inside(this.tile(this.cosLineTop, i, CREW_TILE_H), mx, my)) continue;
                 this.cfg.crewLine = i;
                 this.cfg.save();
+                com.skymaxx.tiki.light.CrewLive.changed();
                 this.click(1f);
                 return true;
             }
@@ -619,6 +620,7 @@ extends Screen {
                 if (!inside(this.tile(this.cosBobberTop, i, CREW_TILE_H), mx, my)) continue;
                 this.cfg.crewBobber = i;
                 this.cfg.save();
+                com.skymaxx.tiki.light.CrewLive.changed();
                 this.click(1f);
                 return true;
             }
