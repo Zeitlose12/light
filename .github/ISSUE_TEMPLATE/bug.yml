@@ -1,0 +1,74 @@
+name: 🐛 Bug report
+description: Something in Light doesn't work like it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping! The more exact, the faster it gets fixed.
+  - type: input
+    id: light
+    attributes:
+      label: Light version
+      description: Shown in Mod Menu or the jar name, e.g. 1.5.0-alpha.2
+    validations:
+      required: true
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Channel
+      options:
+        - Stable
+        - Alpha
+    validations:
+      required: true
+  - type: input
+    id: mc
+    attributes:
+      label: Minecraft and Fabric Loader version
+      placeholder: 26.2, Loader 0.20.1
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of Light?
+      options:
+        - Gambling animations
+        - Cosmetics (wings, aura, glint, line, bobber)
+        - HUDs
+        - Dye tracker
+        - Calculator
+        - Achievements, History, Journal
+        - Bazaar lock
+        - Menu / settings
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it ourselves?
+      placeholder: |
+        1. Fish at the Backwater Bayou
+        2. Kill a Wiki Tiki
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods
+      description: e.g. SBO, Skyblocker, SkyHanni, NoRisk, No Chat Reports
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: "Crash or error? Paste `logs/latest.log` (or the crash report). Remove anything private first – Light never needs your login."
+      render: text

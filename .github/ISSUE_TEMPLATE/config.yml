@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🛡️ Security problem
+    url: https://github.com/Zeitlose12/light/security/advisories/new
+    about: Please report security problems privately, not as an issue.
+  - name: 🔒 What Light sends
+    url: https://github.com/Zeitlose12/light/blob/main/TRANSPARENCY.md
+    about: Every request Light makes, in one list.

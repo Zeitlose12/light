@@ -1,0 +1,17 @@
+name: 💡 Idea
+description: A feature, cosmetic or animation you'd like to see
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it be cool?
+  - type: markdown
+    attributes:
+      value: "Light follows Hypixel's rules: no automation, no hidden information, no advantage in combat. Ideas that break them can't be added."
