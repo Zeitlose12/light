@@ -5,8 +5,8 @@
 **Fishing, but it feels like opening a case.**
 Gambling animations, a dye tracker, cosmetics and clean fishing HUDs for Hypixel SkyBlock.
 
-[![Build](https://github.com/Zeitlose12/light/actions/workflows/build.yml/badge.svg)](https://github.com/Zeitlose12/light/actions/workflows/build.yml)
-[![CodeQL](https://github.com/Zeitlose12/light/actions/workflows/codeql.yml/badge.svg)](https://github.com/Zeitlose12/light/actions/workflows/codeql.yml)
+[![Build](https://github.com/Zeitlose12/light/actions/workflows/build.yml/badge.svg?branch=main&event=push)](https://github.com/Zeitlose12/light/actions/workflows/build.yml)
+[![CodeQL](https://github.com/Zeitlose12/light/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Zeitlose12/light/actions/workflows/codeql.yml)
 [![Release](https://img.shields.io/github/v/release/Zeitlose12/light?label=stable&color=f5c542)](https://github.com/Zeitlose12/light/releases/latest)
 [![Alpha](https://img.shields.io/github/v/release/Zeitlose12/light?include_prereleases&label=alpha&color=a855f7)](https://github.com/Zeitlose12/light/releases)
 ![Minecraft](https://img.shields.io/badge/Minecraft-26.2-3c8527)

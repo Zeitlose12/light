@@ -16,9 +16,10 @@ on:
 permissions:
   contents: write
 
-# one run per branch at a time, so two quick pushes can't publish the same release twice
+# release branches: one run at a time, so two quick pushes can't publish the same release twice
+# (other branches get their own group per run, so no build is ever skipped there)
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ (startsWith(github.ref, 'refs/heads/release/') || github.ref == 'refs/heads/alpha') && github.ref || github.run_id }}
 
 jobs:
   build:
