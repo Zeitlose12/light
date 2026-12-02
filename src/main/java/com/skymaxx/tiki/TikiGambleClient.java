@@ -138,7 +138,7 @@ implements ClientModInitializer {
         jungle = new JungleOverlay();
         stamp = new StampOverlay(audio);
         director = new AnimationDirector(config, stats, audio, stamp);
-        tikiWatch = new SeaCreatureDetector<Prize>(config, new SeaCreatureDetector.Quarry(() -> TikiGambleClient.config.tikiEnabled, () -> TikiGambleClient.config.creatureName, () -> TikiGambleClient.config.excludeNames, () -> TikiGambleClient.config.muteFromHealth, () -> TikiGambleClient.config.tikiCatchMessage, () -> TikiGambleClient.config.lootShareMessage, false, () -> TikiGambleClient.config.tikiOwnCatchesOnly), director, new SeaCreatureDetector.DropReader<Prize>(){
+        tikiWatch = new SeaCreatureDetector<Prize>(config, new SeaCreatureDetector.Quarry(() -> TikiGambleClient.config.tikiEnabled && com.skymaxx.tiki.light.Area.bayou(), () -> TikiGambleClient.config.creatureName, () -> TikiGambleClient.config.excludeNames, () -> TikiGambleClient.config.muteFromHealth, () -> TikiGambleClient.config.tikiCatchMessage, () -> TikiGambleClient.config.lootShareMessage, false, () -> TikiGambleClient.config.tikiOwnCatchesOnly), director, new SeaCreatureDetector.DropReader<Prize>(){
 
             @Override
             public Prize prizeFor(String itemName, String skyblockId) {
@@ -168,7 +168,7 @@ implements ClientModInitializer {
                 }
             }
         });
-        boaWatch = new SeaCreatureDetector<BoaPrize>(config, new SeaCreatureDetector.Quarry(() -> TikiGambleClient.config.titanoboaEnabled, () -> TikiGambleClient.config.titanoboaName, () -> TikiGambleClient.config.titanoboaExcludeNames, () -> TikiGambleClient.config.titanoboaMuteFromHealth, () -> TikiGambleClient.config.titanoboaCatchMessage, () -> TikiGambleClient.config.lootShareMessage, true, () -> TikiGambleClient.config.titanoboaOwnCatchesOnly), boa, new SeaCreatureDetector.DropReader<BoaPrize>(){
+        boaWatch = new SeaCreatureDetector<BoaPrize>(config, new SeaCreatureDetector.Quarry(() -> TikiGambleClient.config.titanoboaEnabled && com.skymaxx.tiki.light.Area.bayou(), () -> TikiGambleClient.config.titanoboaName, () -> TikiGambleClient.config.titanoboaExcludeNames, () -> TikiGambleClient.config.titanoboaMuteFromHealth, () -> TikiGambleClient.config.titanoboaCatchMessage, () -> TikiGambleClient.config.lootShareMessage, true, () -> TikiGambleClient.config.titanoboaOwnCatchesOnly), boa, new SeaCreatureDetector.DropReader<BoaPrize>(){
 
             @Override
             public BoaPrize prizeFor(String itemName, String skyblockId) {

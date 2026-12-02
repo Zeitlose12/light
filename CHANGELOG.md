@@ -9,6 +9,7 @@
 - **💰 Drop prices** from SkyCofl in the result
 - **Gameplay corner** – your game stays visible, small in a corner
 - **Bobber timer** and a soft **bite ping** during every animation (also Wiki Tiki & Titanoboa)
+- **Only where they live** – Wiki Tiki / Titanoboa animations only start in Backwater Bayou, lava ones only on the Crimson Isle, Yeti only at Jerry's Workshop (no more fishing animation in a Diana, dungeon or slayer fight)
 - **Spoiler-free** – chat, titles, other HUDs and game sound pause while an animation runs; a drop message that arrives just before an animation starts is hidden too, and the Light Crew banner waits until the animation is over
 - Every mob: on/off, speed and a preview button
 

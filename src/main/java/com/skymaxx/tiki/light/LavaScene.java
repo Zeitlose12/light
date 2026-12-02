@@ -180,14 +180,15 @@ public final class LavaScene {
     private static boolean mobOn(Look l) {
         TikiConfig c = cfg();
         if (c == null) return false;
+        // only where these sea creatures live (spooky ones can be fished anywhere)
         return switch (l.key) {
-            case "jawbus" -> c.lavaGambleJawbus;
-            case "thunder" -> c.lavaGambleThunder;
-            case "ragnarok" -> c.lavaGambleRagnarok;
+            case "jawbus" -> c.lavaGambleJawbus && Area.crimson();
+            case "thunder" -> c.lavaGambleThunder && Area.crimson();
+            case "ragnarok" -> c.lavaGambleRagnarok && Area.crimson();
             case "grim" -> c.gambleGrimReaper;
-            case "yeti" -> c.gambleYeti && c.debug; // buggy (also starts on other winter mobs): debug only
+            case "yeti" -> c.gambleYeti && c.debug && Area.winter(); // buggy (also starts on other winter mobs): debug only
             case "reindrake" -> false; // removed
-            default -> c.lavaGamblePlhlegblast;
+            default -> c.lavaGamblePlhlegblast && Area.crimson();
         };
     }
 

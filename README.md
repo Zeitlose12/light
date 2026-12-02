@@ -146,6 +146,7 @@ Light is **client-side only**. It does **not** send packets, automate anything, 
 | Sack value | Hypixel bazaar API (no key) | every 5–15 min | Bazaar |
 | Light Crew looks | [crew.json](https://github.com/Zeitlose12/light/blob/main/crew.json) on GitHub | every 5 min | Cosmetics |
 | Light Crew live looks | Light's own server `light-crew.grundsteuer.workers.dev` (Cloudflare, free) – reads the crew's looks; crew members send their own pick, proven by Mojang's normal join check (your login token never leaves your PC) | every 5 min, every 30 s with a crew member in your lobby | Cosmetics |
+| Your SkyBlock fishing data | Light's own server `light-crew.grundsteuer.workers.dev`, which asks the Hypixel API with Light's key (the key is never in the mod) – sea creature kills, fishing xp, sacks, active pet of **your own** profile | every 10 min while you play | Trackers (being prepared) |
 | Marina badge | Hypixel election API (no key) | every 30 min | HUDs |
 
 Everything off → Light never goes online.

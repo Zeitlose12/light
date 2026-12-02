@@ -2,6 +2,9 @@
 //
 // GET  /looks  -> {"<uuid>": {"line": 4, "bobber": 5, "t": 1764600000000}, ...}
 // POST /look   -> body {"name", "uuid", "serverId", "line", "bobber"}
+// GET  /profile?uuid=<32 hex> -> only what Light needs from the player's selected SkyBlock profile
+//      (sea creature kills, fishing xp, sacks, active pet). Uses the secret HYPIXEL_KEY, never sent anywhere else.
+//      This is not a general Hypixel API proxy: fixed fields only, cached 5 min per player, rate limited.
 //
 // Who may set a look: only members of crew.json on GitHub (Grundsteuer decides who is in the crew), and only
 // their own look. The client proves who it is the same way a Minecraft server checks a login: it calls Mojang's
@@ -19,6 +22,7 @@ export default {
     try {
       if (request.method === "GET" && url.pathname === "/looks") return await getLooks(request, env, ctx);
       if (request.method === "POST" && url.pathname === "/look") return await setLook(request, env, ctx);
+      if (request.method === "GET" && url.pathname === "/profile") return await getProfile(url, request, env);
       if (request.method === "GET" && url.pathname === "/") return text("Light Crew server is running.");
       return text("Not found", 404);
     } catch (e) {
@@ -97,4 +101,63 @@ async function setLook(request, env, ctx) {
   await env.CREW.put(LOOKS_KEY, JSON.stringify(looks));
   ctx.waitUntil(caches.default.delete(new Request(new URL("/looks", request.url).toString(), { method: "GET" })));
   return json({ ok: true });
+}
+
+// ---------------------------------------------------------------- Hypixel profile (fishing data for Light)
+
+const PROFILE_TTL = 5 * 60 * 1000;
+const PROFILE_CACHE = new Map(); // per Worker instance
+const RATE = new Map(); // ip -> [windowStart, count]
+const SEA = ["wiki_tiki", "titanoboa", "lord_jawbus", "jawbus", "thunder", "ragnarok", "plhlegblast", "yeti", "reindrake", "grim_reaper"];
+
+function limited(ip) {
+  const now = Date.now();
+  const r = RATE.get(ip);
+  if (!r || now - r[0] > 60000) {
+    RATE.set(ip, [now, 1]);
+    return false;
+  }
+  r[1]++;
+  return r[1] > 12; // 12 profile lookups per minute per player is plenty for Light
+}
+
+async function getProfile(url, request, env) {
+  const uuid = String(url.searchParams.get("uuid") || "").replace(/-/g, "").toLowerCase();
+  if (!/^[0-9a-f]{32}$/.test(uuid)) return text("Bad request", 400);
+  if (!env.HYPIXEL_KEY) return text("No API key yet", 503);
+  const hit = PROFILE_CACHE.get(uuid);
+  if (hit && Date.now() - hit.t < PROFILE_TTL) return json(hit.data);
+  if (limited(request.headers.get("cf-connecting-ip") || "?")) return text("Slow down", 429);
+
+  const res = await fetch("https://api.hypixel.net/v2/skyblock/profiles?uuid=" + uuid, { headers: { "API-Key": env.HYPIXEL_KEY } });
+  if (res.status !== 200) return text("Hypixel " + res.status, res.status === 429 ? 429 : 502);
+  const body = await res.json();
+  const profiles = (body && body.profiles) || [];
+  const p = profiles.find((x) => x.selected) || profiles[0];
+  if (!p || !p.members || !p.members[uuid]) return json({ profile: null });
+  const m = p.members[uuid];
+
+  const kills = {};
+  const raw = (m.bestiary && m.bestiary.kills) || {};
+  for (const [k, v] of Object.entries(raw)) {
+    for (const mob of SEA) {
+      if (k === mob || k.startsWith(mob + "_")) {
+        const key = mob === "lord_jawbus" ? "jawbus" : mob;
+        kills[key] = (kills[key] || 0) + (Number(v) || 0);
+      }
+    }
+  }
+  const pets = (m.pets_data && m.pets_data.pets) || [];
+  const active = pets.find((x) => x.active);
+  const data = {
+    profile: p.cute_name || null,
+    kills,
+    fishingXp: (m.player_data && m.player_data.experience && m.player_data.experience.SKILL_FISHING) || null,
+    sacks: (m.inventory && m.inventory.sacks_counts) || null, // null = the player's inventory API is off
+    pet: active ? { type: active.type, tier: active.tier, exp: active.exp } : null,
+    t: Date.now(),
+  };
+  PROFILE_CACHE.set(uuid, { t: Date.now(), data });
+  if (PROFILE_CACHE.size > 2000) PROFILE_CACHE.clear();
+  return json(data);
 }
