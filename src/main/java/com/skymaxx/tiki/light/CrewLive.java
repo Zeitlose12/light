@@ -35,6 +35,8 @@ public final class CrewLive {
     private static final long FAST_MS = 30L * 1000L;
     /** uuid (no dashes) -> {line, bobber} */
     private static final Map<String, int[]> LIVE = new ConcurrentHashMap<>();
+    /** uuid -> cosmetics (wings, aura, glint) of every Light user who set some */
+    private static final Map<String, com.skymaxx.tiki.light.cosmetic.Look> COS = new ConcurrentHashMap<>();
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     private static volatile long fetchedAt;
     private static volatile boolean fetching;
@@ -56,16 +58,20 @@ public final class CrewLive {
         return LIVE.get(uuid);
     }
 
-    /** Called when you pick a line or bobber: sent 3 s after your last click. */
+    /** Another Light user's cosmetics, or null. */
+    public static com.skymaxx.tiki.light.cosmetic.Look cosmetic(String uuid) {
+        return COS.get(uuid);
+    }
+
+    /** Called when you change your look (line, bobber, wings, aura, glint): sent 3 s after your last change. */
     public static void changed() {
-        if (!Crew.isLocalCrew()) return;
         pushAt = System.currentTimeMillis() + 3_000L;
         announce = true;
     }
 
     public static void tick() {
         TikiConfig c = cfg();
-        if (c == null || !c.crewCosmetics) return;
+        if (c == null) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
         long now = System.currentTimeMillis();
@@ -73,10 +79,13 @@ public final class CrewLive {
             pushAt = -1L;
             push(mc);
         }
+        // reading others' looks: crew looks and/or cosmetics switched on (your own look is always shared)
+        if (!c.crewCosmetics && !c.cosShowOthers && loadedOnce) return;
         if (++tick % 20 != 0 || fetching) return;
         boolean crewHere = false;
         for (Player p : mc.level.players()) {
-            if (p != mc.player && Crew.byUuid(Crew.key(p.getUUID())) != null) {
+            String k = Crew.key(p.getUUID());
+            if (p != mc.player && (Crew.byUuid(k) != null || COS.containsKey(k))) {
                 crewHere = true;
                 break;
             }
@@ -98,22 +107,34 @@ public final class CrewLive {
             JsonElement root = JsonParser.parseString(res.body());
             if (!root.isJsonObject()) return;
             Map<String, int[]> fresh = new java.util.HashMap<>();
+            Map<String, com.skymaxx.tiki.light.cosmetic.Look> cos = new java.util.HashMap<>();
             for (Map.Entry<String, JsonElement> e : root.getAsJsonObject().entrySet()) {
                 if (!e.getKey().matches("[0-9a-f]{32}") || !e.getValue().isJsonObject()) continue;
                 JsonObject o = e.getValue().getAsJsonObject();
+                if (o.has("c") && o.get("c").isJsonObject()) {
+                    com.skymaxx.tiki.light.cosmetic.Look l = com.skymaxx.tiki.light.cosmetic.Look.fromJson(o.getAsJsonObject("c"));
+                    if (l.any()) cos.put(e.getKey(), l);
+                }
                 if (!o.has("line") || !o.has("bobber")) continue;
                 fresh.put(e.getKey(), new int[]{o.get("line").getAsInt(), o.get("bobber").getAsInt()});
             }
             LIVE.clear();
             LIVE.putAll(fresh);
+            COS.clear();
+            COS.putAll(cos);
             if (!loadedOnce) {
                 loadedOnce = true;
                 // your current pick isn't on the server yet (e.g. picked before this update): share it once, quietly
                 Minecraft mc = Minecraft.getInstance();
                 TikiConfig c = cfg();
-                if (c != null && mc.player != null && Crew.isLocalCrew()) {
-                    int[] mine = LIVE.get(Crew.key(mc.player.getUUID()));
-                    if (mine == null || mine[0] != c.crewLine || mine[1] != c.crewBobber) pushAt = System.currentTimeMillis();
+                if (c != null && mc.player != null) {
+                    String me = Crew.key(mc.player.getUUID());
+                    int[] mine = LIVE.get(me);
+                    com.skymaxx.tiki.light.cosmetic.Look local = com.skymaxx.tiki.light.cosmetic.Look.local();
+                    com.skymaxx.tiki.light.cosmetic.Look server = COS.get(me);
+                    boolean crewOff = Crew.isLocalCrew() && (mine == null || mine[0] != c.crewLine || mine[1] != c.crewBobber);
+                    boolean cosOff = local.any() ? !local.same(server) : server != null;
+                    if (crewOff || cosOff) pushAt = System.currentTimeMillis();
                 }
             }
         } catch (Throwable t) {
@@ -125,7 +146,10 @@ public final class CrewLive {
 
     private static void push(Minecraft mc) {
         TikiConfig c = cfg();
-        if (c == null || !Crew.isLocalCrew()) return;
+        if (c == null) return;
+        com.skymaxx.tiki.light.cosmetic.Look look = com.skymaxx.tiki.light.cosmetic.Look.local();
+        String meKey = Crew.key(mc.getUser().getProfileId());
+        if (!Crew.isLocalCrew() && !look.any() && !COS.containsKey(meKey)) return; // nothing to share
         User user = mc.getUser();
         int line = c.crewLine;
         int bobber = c.crewBobber;
@@ -146,13 +170,17 @@ public final class CrewLive {
                 body.addProperty("serverId", sid.toString());
                 body.addProperty("line", line);
                 body.addProperty("bobber", bobber);
+                body.add("c", look.toJson());
                 HttpRequest req = HttpRequest.newBuilder(URI.create(SERVER + "/look")).timeout(Duration.ofSeconds(10))
                     .header("User-Agent", "Light-Mod (Fabric, crew looks)").header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build();
                 HttpResponse<String> res = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
                 if (res.statusCode() == 200) {
-                    LIVE.put(Crew.key(user.getProfileId()), new int[]{line, bobber});
-                    if (say) TikiGambleClient.chat("§d[Light] §7Your look is live for the Light Crew §8(" + Crew.LINES[clamp(line, Crew.LINES.length)] + " · " + Crew.BOBBERS[clamp(bobber, Crew.BOBBERS.length)] + ")");
+                    String me = Crew.key(user.getProfileId());
+                    if (Crew.isLocalCrew()) LIVE.put(me, new int[]{line, bobber});
+                    if (look.any()) COS.put(me, look);
+                    else COS.remove(me);
+                    if (say) TikiGambleClient.chat("§d[Light] §7Your look is live for other Light users.");
                 } else if (say) {
                     TikiGambleClient.chat("§c[Light] Your look couldn't be shared (" + res.statusCode() + "). Others see the one from the crew list.");
                 }

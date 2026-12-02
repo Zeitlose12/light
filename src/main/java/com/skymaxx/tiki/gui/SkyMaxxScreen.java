@@ -518,19 +518,14 @@ extends Screen {
         this.cosThemeTop = y;
         y += this.gridHeight(all.length, THEME_TILE_H);
         y = this.note(y, "\u00a77Locked themes unlock with the achievement shown on them.");
-        y = this.heading(y, "Light Crew");
         this.cosLineTop = -1;
         this.cosBobberTop = -1;
-        if (com.skymaxx.tiki.light.Crew.isLocalCrew()) {
-            y = this.note(y, "\u00a7dLine \u00a78\u00b7 Standard = the normal look");
-            this.cosLineTop = y;
-            y += this.gridHeight(com.skymaxx.tiki.light.Crew.LINES.length, CREW_TILE_H);
-            y = this.note(y, "\u00a7dBobber");
-            this.cosBobberTop = y;
-            y += this.gridHeight(com.skymaxx.tiki.light.Crew.BOBBERS.length, CREW_TILE_H);
-        } else {
-            y = this.note(y, "\u00a77The crew that builds and tests Light has its own line and bobber.");
-        }
+        this.rows.add(new Row((AbstractWidget)LightButton.create((Component)Component.literal("\u00a7d\u2726 Cosmetics \u00a77\u00b7 wings, aura, glint, line, bobber"), b -> {
+            if (this.minecraft != null) this.minecraft.gui.setScreen((Screen)new com.skymaxx.tiki.light.cosmetic.CosmeticsScreen((Screen)this));
+        }).bounds(x, y + 2, w, 20).build(), y + 2));
+        this.tip("Opens the Cosmetics window with a live preview of you. Also: /light cosmetics");
+        y += 26;
+        y = this.heading(y, "Light Crew");
         y = this.toggle(x, y, w, "Show Light Crew looks", () -> this.cfg.crewCosmetics, v -> {
             this.cfg.crewCosmetics = v;
         });
@@ -1924,6 +1919,11 @@ extends Screen {
         }
         if ((index = this.tabAt(mouseX, mouseY)) >= 0) {
             Tab target = Tab.values()[index];
+            if (target == Tab.COSMETIC_WINDOW) {
+                // its own window: you, live, with wings / aura / glint / line / bobber
+                if (this.minecraft != null) this.minecraft.gui.setScreen((Screen)new com.skymaxx.tiki.light.cosmetic.CosmeticsScreen((Screen)this));
+                return true;
+            }
             if (target != activeTab || !query.isEmpty()) {
                 activeTab = target;
                 query = "";
@@ -2191,7 +2191,8 @@ extends Screen {
         CALCULATOR("Calculator"),
         HISTORY("History"),
         ACHIEVEMENTS("Achievements"),
-        COSMETICS("Cosmetics"),
+        COSMETICS("Themes"),
+        COSMETIC_WINDOW("Cosmetics"),
         SETTINGS("Settings");
 
         final String title;

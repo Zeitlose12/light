@@ -16,7 +16,7 @@ import net.minecraft.resources.Identifier;
 /**
  * Light: draws the cosmetics on players - feathered wings (a real model, like the elytra), the glint skin
  * (Minecraft's own enchantment glint over the player) and the aura (petals spiralling from the feet up to the head
- * around you). For now only on yourself (test).
+ * around you) - yours, and those of other Light users near you (from Light's server).
  */
 public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private static final Identifier WINGS = Identifier.fromNamespaceAndPath("light", "textures/entity/cosmetic/wings.png");
@@ -26,20 +26,31 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
         super(parent);
     }
 
-    private static boolean mine(AvatarRenderState s) {
+    /** Whose look: yours (config) or another Light user's (Light's server), or null. */
+    private static Look lookOf(AvatarRenderState s) {
         Minecraft mc = Minecraft.getInstance();
-        return mc.player != null && s.id == mc.player.getId();
+        if (mc.player == null || mc.level == null) return null;
+        if (s.id == mc.player.getId()) return Look.local();
+        com.skymaxx.tiki.config.TikiConfig c = TikiGambleClient.config;
+        if (c == null || !c.cosShowOthers) return null;
+        double range = Math.max(4, c.cosRange);
+        if (s.distanceToCameraSq > range * range) return null;
+        net.minecraft.world.entity.Entity e = mc.level.getEntity(s.id);
+        if (!(e instanceof net.minecraft.world.entity.player.Player p)) return null;
+        return com.skymaxx.tiki.light.CrewLive.cosmetic(com.skymaxx.tiki.light.Crew.key(p.getUUID()));
     }
 
     @Override
     public void submit(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState s, float yRot, float xRot) {
-        if (s.isInvisible || !mine(s) || !TestCosmetics.any()) return;
+        if (s.isInvisible) return;
+        Look look = lookOf(s);
+        if (look == null || !look.any()) return;
         try {
-            if (TestCosmetics.glint) {
+            if (look.glint) {
                 out.submitModel(this.getParentModel(), s, pose, RenderTypes.entityGlint(), light, OverlayTexture.NO_OVERLAY, s.outlineColor, null);
             }
-            if (TestCosmetics.wings >= 0 && !s.isFallFlying) wings(pose, out, light, s, TestCosmetics.wings);
-            if (TestCosmetics.aura >= 0) aura(pose, out, light, s);
+            if (look.wings >= 0 && !s.isFallFlying) wings(pose, out, light, s, look);
+            if (look.aura >= 0) aura(pose, out, light, s, look);
         } catch (Throwable t) {
             if (!warned) {
                 warned = true;
@@ -54,10 +65,11 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
      * Feathered wings, drawn the same way as the aura (textured quads): per side a wing bone behind the shoulder
      * blades, swept back and lifted, flapping slowly; 21 pixel feathers in three rows hang from its arm.
      */
-    private void wings(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState s, int variant) {
+    private void wings(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState s, Look look) {
+        int variant = look.wings;
         float moving = Math.min(1f, s.walkAnimationSpeed * 2.2f);
-        float flap = (float) Math.sin(s.ageInTicks * (0.10f + 0.10f * moving)) * (0.10f + 0.22f * moving);
-        float v0 = Math.floorMod(variant, TestCosmetics.WINGS.length) * 12f / 64f, v1 = v0 + 12f / 64f;
+        float flap = (float) Math.sin(s.ageInTicks * (0.10f + 0.10f * moving) * look.wingSpeed) * (0.10f + 0.22f * moving);
+        float v0 = Math.floorMod(variant, Look.WINGS.length) * 12f / 64f, v1 = v0 + 12f / 64f;
         float[][] feathers = WingModel.FEATHERS;
         for (int side = -1; side <= 1; side += 2) {
             final int sd = side;
@@ -67,7 +79,7 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
             pose.mulPose(com.mojang.math.Axis.YP.rotation(-side * (0.95f + flap)));   // swept well back
             pose.mulPose(com.mojang.math.Axis.ZP.rotation(side * (-0.45f - flap * 0.4f))); // tips up
             pose.mulPose(com.mojang.math.Axis.XP.rotation(0.20f));
-            pose.scale(0.58f, 0.58f, 0.58f); // about half the old size
+            pose.scale(0.58f * look.wingSize, 0.58f * look.wingSize, 0.58f * look.wingSize);
             out.submitCustomGeometry(pose, RenderTypes.entityCutout(WINGS), (p, vc) -> {
                 for (float[] f : feathers) {
                     int row = (int) f[0];
@@ -100,11 +112,11 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
         {"glow"}};
 
     /** Petals spiral from your feet up to your head around you, then start again at the feet. */
-    private void aura(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState s) {
-        int v = Math.floorMod(TestCosmetics.aura, AURA_TEX.length);
+    private void aura(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState s, Look look) {
+        int v = Math.floorMod(look.aura, AURA_TEX.length);
         String[] tex = AURA_TEX[v];
-        int n = TestCosmetics.amount;
-        float speed = TestCosmetics.speed;
+        int n = look.auraAmount;
+        float speed = look.auraSpeed;
         float t = s.ageInTicks;
         boolean glow = v >= 2;
         int lit = glow ? 0xF000F0 : light;

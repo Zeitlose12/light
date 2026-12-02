@@ -148,6 +148,17 @@ public class TikiConfig {
     /** Light Crew: fishing line and bobber look (0 = Standard, see Crew.LINES / Crew.BOBBERS). Only crew members can pick. */
     public int crewLine = 0;
     public int crewBobber = 0;
+    /** Light cosmetics (Cosmetics window). -1 = off. */
+    public int cosWings = -1;
+    public float cosWingSpeed = 1.0f;
+    public float cosWingSize = 1.0f;
+    public int cosAura = -1;
+    public int cosAuraAmount = 14;
+    public float cosAuraSpeed = 1.6f;
+    public boolean cosGlint = false;
+    /** See other Light users' cosmetics, up to this many blocks away. */
+    public boolean cosShowOthers = true;
+    public int cosRange = 32;
     /** Show the line / bobber looks of Light Crew members (needs crew.json from Light's GitHub, every 30 min). */
     public boolean crewCosmetics = true;
     /** Banner in the middle of the screen when a Light Crew member names a big drop in party chat. */

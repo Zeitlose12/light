@@ -86,8 +86,9 @@ All small, all movable, all on/off.
 
 ## 🖌️ Cosmetics
 
-- **14 themes** – 8 free, 6 unlocked by achievements
-- **Light Crew** – the team behind Light has its own fishing line and bobber look *(purely visual, only seen by Light users)*
+- **Cosmetics window** – wings, aura, glint skin with a **live preview of you** (drag to turn) *(purely visual, only seen by Light users, never for money)*
+- **14 themes** – 8 free, 6 unlocked by achievements – for the menu and the HUDs
+- **Light Crew** – the team behind Light has its own fishing line and bobber look
 
 ---
 
@@ -97,6 +98,7 @@ All small, all movable, all on/off.
 |---|---|
 | `/light` | Opens the menu |
 | `/light edit` | Move all HUDs at once |
+| `/light cosmetics` | Wings, aura, glint skin, line and bobber – with a live preview of you |
 | `/light pvcheck` | Shows which sea creatures Light found in `/pv` |
 | `/tikipreview` | Test Wiki Tiki animation |
 | `/boapreview` | Test Titanoboa animation |
@@ -145,7 +147,7 @@ Light is **client-side only**. It does **not** send packets, automate anything, 
 | Drop prices | SkyCofl (item id only) | once per drop | Settings |
 | Sack value | Hypixel bazaar API (no key) | every 5–15 min | Bazaar |
 | Light Crew looks | [crew.json](https://github.com/Zeitlose12/light/blob/main/crew.json) on GitHub | every 5 min | Cosmetics |
-| Light Crew live looks | Light's own server `light-crew.grundsteuer.workers.dev` (Cloudflare, free) – reads the crew's looks; crew members send their own pick, proven by Mojang's normal join check (your login token never leaves your PC) | every 5 min, every 30 s with a crew member in your lobby | Cosmetics |
+| Live looks & cosmetics | Light's own server `light-crew.grundsteuer.workers.dev` (Cloudflare, free) – reads the looks and cosmetics of Light users; you send only your own pick (when you change it), proven by Mojang's normal join check (your login token never leaves your PC) | every 5 min, every 30 s with someone with a look in your lobby | Cosmetics |
 | Your SkyBlock fishing data | Light's own server `light-crew.grundsteuer.workers.dev`, which asks the Hypixel API with Light's key (the key is never in the mod) – sea creature kills, fishing xp, sacks, active pet of **your own** profile | every 10 min while you play | Trackers (being prepared) |
 | Marina badge | Hypixel election API (no key) | every 30 min | HUDs |
 

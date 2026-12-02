@@ -49,12 +49,7 @@ public final class LightInit implements ClientModInitializer {
             .then(ClientCommands.literal("journal").executes(c -> LightInit.openJournal()))
             .then(ClientCommands.literal("edit").executes(c -> LightInit.openHudEditor()))
             .then(ClientCommands.literal("api").executes(c -> ApiProfile.chat()))
-            .then(ClientCommands.literal("testcosmetic")
-                .executes(c -> com.skymaxx.tiki.light.cosmetic.TestCosmetics.command("", ""))
-                .then(ClientCommands.argument("what", com.mojang.brigadier.arguments.StringArgumentType.word())
-                    .executes(c -> com.skymaxx.tiki.light.cosmetic.TestCosmetics.command(com.mojang.brigadier.arguments.StringArgumentType.getString(c, "what"), ""))
-                    .then(ClientCommands.argument("variant", com.mojang.brigadier.arguments.StringArgumentType.word())
-                        .executes(c -> com.skymaxx.tiki.light.cosmetic.TestCosmetics.command(com.mojang.brigadier.arguments.StringArgumentType.getString(c, "what"), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "variant"))))))
+            .then(ClientCommands.literal("cosmetics").executes(c -> LightInit.openCosmetics()))
             .then(ClientCommands.literal("huds").executes(c -> LightInit.openHudEditor()))
             .then(ClientCommands.literal("testtheme").then(ClientCommands.argument("theme", StringArgumentType.word()).suggests((c, b) -> {
                 for (Theme t : Theme.values()) b.suggest(t.name().toLowerCase(Locale.ROOT));
@@ -141,7 +136,7 @@ public final class LightInit implements ClientModInitializer {
             Bestiary.tick(client);
             Calc.tick(client);
             ApiProfile.tick(client);
-            com.skymaxx.tiki.light.cosmetic.TestCosmetics.tick(client);
+            com.skymaxx.tiki.light.cosmetic.Trail.tick(client);
             if (openRequested) {
                 openRequested = false;
                 client.gui.setScreen(SkyMaxxScreen.create());
@@ -244,6 +239,12 @@ public final class LightInit implements ClientModInitializer {
         if (!needDebug("clear test data")) return 0;
         GambleLog.clearTest();
         TikiGambleClient.chat("\u00a78[Light] Test entries removed. Your real history is untouched.");
+        return 1;
+    }
+
+    private static int openCosmetics() {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        mc.execute(() -> mc.gui.setScreen(new com.skymaxx.tiki.light.cosmetic.CosmeticsScreen(null)));
         return 1;
     }
 

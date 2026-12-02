@@ -1,13 +1,14 @@
 // Light Crew live looks - Cloudflare Worker (free plan).
 //
 // GET  /looks  -> {"<uuid>": {"line": 4, "bobber": 5, "t": 1764600000000}, ...}
-// POST /look   -> body {"name", "uuid", "serverId", "line", "bobber"}
+// POST /look   -> body {"name", "uuid", "serverId", "line", "bobber", "c": {w, ws, wz, a, aa, as, g}}
+//      Any Light user may set their own cosmetics ("c"); line and bobber only for Light Crew members.
 // GET  /profile?uuid=<32 hex> -> only what Light needs from the player's selected SkyBlock profile
 //      (sea creature kills, fishing xp, sacks, active pet). Uses the secret HYPIXEL_KEY, never sent anywhere else.
 //      This is not a general Hypixel API proxy: fixed fields only, cached 5 min per player, rate limited.
 //
-// Who may set a look: only members of crew.json on GitHub (Grundsteuer decides who is in the crew), and only
-// their own look. The client proves who it is the same way a Minecraft server checks a login: it calls Mojang's
+// Who may set a look: every player sets only their own look (checked with Mojang below). Line and bobber
+// only count for members of crew.json on GitHub (Grundsteuer decides who is in the crew). The client proves who it is the same way a Minecraft server checks a login: it calls Mojang's
 // "join" with a random serverId, and this worker asks Mojang "hasJoined?" for that name + serverId. The
 // player's Minecraft token never leaves the player's PC.
 //
@@ -85,9 +86,11 @@ async function setLook(request, env, ctx) {
   if (!/^\w{3,16}$/.test(name) || !/^[0-9a-f]{32}$/.test(uuid) || !/^[0-9a-f]{16,40}$/.test(serverId)) return text("Bad request", 400);
   if (!Number.isInteger(line) || !Number.isInteger(bobber) || line < 0 || bobber < 0 || line > MAX_STYLE || bobber > MAX_STYLE) return text("Bad look", 400);
 
-  // 1) in the crew?
+  // 1) in the crew? (only matters for line and bobber)
   const members = await crewMembers(env, ctx);
-  if (!members.has(uuid)) return text("Not in the Light Crew", 403);
+  const crew = members.has(uuid);
+  const cos = cleanCosmetics(body.c);
+  if (!crew && !cos) return text("Nothing to save", 400);
 
   // 2) really this player? (Mojang session check)
   const check = await fetch("https://sessionserver.mojang.com/session/minecraft/hasJoined?username=" + encodeURIComponent(name) + "&serverId=" + encodeURIComponent(serverId));
@@ -97,7 +100,19 @@ async function setLook(request, env, ctx) {
 
   // 3) save (one key for all looks; only a few writes a day)
   const looks = (await env.CREW.get(LOOKS_KEY, "json")) || {};
-  looks[uuid] = { line, bobber, t: Date.now() };
+  const now = Date.now();
+  const old = looks[uuid];
+  if (old && now - (old.t || 0) < 10000) return text("Too fast, try again in a few seconds", 429); // saves KV writes
+  const entry = { t: now };
+  if (crew) {
+    entry.line = line;
+    entry.bobber = bobber;
+  }
+  if (cos && (cos.w >= 0 || cos.a >= 0 || cos.g)) entry.c = cos;
+  if (entry.line === undefined && !entry.c) delete looks[uuid];
+  else looks[uuid] = entry;
+  // forget players who haven't changed anything for 90 days (keeps the list small)
+  for (const [k, v] of Object.entries(looks)) if (now - (v.t || 0) > 90 * 86400000) delete looks[k];
   await env.CREW.put(LOOKS_KEY, JSON.stringify(looks));
   ctx.waitUntil(caches.default.delete(new Request(new URL("/looks", request.url).toString(), { method: "GET" })));
   return json({ ok: true });
@@ -160,4 +175,23 @@ async function getProfile(url, request, env) {
   PROFILE_CACHE.set(uuid, { t: Date.now(), data });
   if (PROFILE_CACHE.size > 2000) PROFILE_CACHE.clear();
   return json(data);
+}
+
+function num(v, lo, hi, def) {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : def;
+}
+
+// Only known fields, clamped - nothing else is stored.
+function cleanCosmetics(c) {
+  if (!c || typeof c !== "object") return null;
+  return {
+    w: Math.round(num(c.w, -1, 15, -1)),
+    ws: num(c.ws, 0.2, 3, 1),
+    wz: num(c.wz, 0.6, 1.4, 1),
+    a: Math.round(num(c.a, -1, 15, -1)),
+    aa: Math.round(num(c.aa, 4, 40, 14)),
+    as: num(c.as, 0.2, 5, 1.6),
+    g: c.g === true,
+  };
 }

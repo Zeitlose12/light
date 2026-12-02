@@ -1,5 +1,26 @@
 # 📜 Changelog
 
+## 1.5.0 – Cosmetics
+
+### ✨ Cosmetics window
+- **New Cosmetics tab** – its own window with **you, live**: drag to turn your character and see every cosmetic right away
+- **Wings** – feathered wings in Black, White, Abyss, Ember and Frost, with flap speed and size
+- **Aura** – petals, snow, ash, soul flames or spores spiralling from your feet up to your head, with amount and speed; leaves a fading trail when you walk
+- **Glint skin** – the enchantment shimmer over your whole character
+- **Line & bobber** moved here (Light Crew)
+- **Seen by other Light users** – your cosmetics are shared through Light's own small server (login checked by Mojang, nothing else stored); switch others' cosmetics off any time
+- Cheap on purpose: a few textured feathers, Minecraft's own glint, a handful of petals – no particle clouds
+
+### 🎨 Themes
+- The old Cosmetics tab is now **Themes** – the look of the Light menu and the HUDs
+
+### 🔧 Also new
+- `/light cosmetics` opens the window
+- Fishing animations only start where their sea creatures live (Backwater Bayou, Crimson Isle, Jerry's Workshop)
+- `/light api` – prepared for Light's Hypixel API key (your own fishing data)
+
+---
+
 ## 1.4.0 – Gambling, HUDs, Calculator & Cosmetics
 
 ### 🎰 Gambling
