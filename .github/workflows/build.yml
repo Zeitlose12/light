@@ -19,6 +19,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
     steps:
       - uses: actions/checkout@v4
 
@@ -89,3 +91,24 @@ jobs:
           files: |
             build/libs/*.jar
             build/libs/*.sha256
+
+      - name: Discord
+        if: steps.ver.outputs.publish == 'true' && env.DISCORD_WEBHOOK != ''
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          JAR="Light-$V.jar"
+          HASH=$(cut -d' ' -f1 "build/libs/$JAR.sha256")
+          if [[ "$V" == *-* ]]; then KIND="🟣 Alpha"; COLOR=11032055; else KIND="🟡 Stable"; COLOR=16106818; fi
+          URL="https://github.com/${{ github.repository }}/releases/tag/v$V"
+          jq -n --arg t "Light $V" --arg u "$URL" --arg k "$KIND" --arg j "$JAR" --arg h "$HASH" --argjson c "$COLOR" '{
+            username: "Light",
+            embeds: [{
+              title: $t, url: $u, color: $c,
+              description: ($k + " release – built by GitHub Actions from the source code."),
+              fields: [
+                {name: "Download", value: ("[" + $j + "](" + $u + ")")},
+                {name: "SHA-256", value: ("`" + $h + "`")},
+                {name: "Check it", value: "Windows: `Get-FileHash .\\" + $j + "`\nLinux/macOS: `sha256sum " + $j + "`"}
+              ]
+            }]
+          }' | curl -fsS -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK"
