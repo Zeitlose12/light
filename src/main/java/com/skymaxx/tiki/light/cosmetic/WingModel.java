@@ -17,7 +17,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
  */
 public final class WingModel extends Model<AvatarRenderState> {
     /** {row, position along the arm 0..1, fan angle (rad), length scale} */
-    private static final float[][] FEATHERS = build();
+    static final float[][] FEATHERS = build();
     private final ModelPart[] wing = new ModelPart[2];
     private final ModelPart[][] feather = new ModelPart[2][FEATHERS.length];
 
