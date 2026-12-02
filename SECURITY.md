@@ -21,6 +21,7 @@ You'll get an answer within a few days. Fixes go into a new release with a note 
 ## How Light stays safe
 
 - **No secrets in the mod or this repository.** The Hypixel API key exists only as a Cloudflare secret, the crew admin token only on Grundsteuer's PC.
+- **CodeQL** – GitHub's security scan checks the mod and the server on every change and once a week.
 - **Every release is built by GitHub Actions** from this source code, with a SHA-256 checksum in the release notes – a changed jar won't match.
 - **Signed look changes.** A look can only be changed with the player's Minecraft profile key or their private Light token; requests older than 5 minutes or sent twice are rejected.
 - **Limits on the server.** Rate limits per player and per IP, values are clamped, unknown fields are dropped.
