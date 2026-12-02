@@ -2,7 +2,6 @@ package com.skymaxx.tiki.light.cosmetic;
 
 import com.skymaxx.tiki.TikiGambleClient;
 import java.util.Locale;
-import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -10,7 +9,8 @@ import net.minecraft.util.RandomSource;
 
 /**
  * Light: test cosmetics - wings, glint skin and a petal aura, only on yourself and only until you restart.
- * /light testcosmetic wings [black|white|abyss|ember|frost], glint, petals [cherry|snow|ash|soul|spore], off.
+ * /light testcosmetic wings [black|white|abyss|ember|frost], glint, aura [cherry|snow|ash|soul|spore],
+ * amount <4-40>, speed <0.2-5>, off.
  * Low cost on purpose: the wings are a few textured quads, the glint is Minecraft's own enchantment glint, the
  * aura uses Minecraft's own particles (a few per second).
  */
@@ -27,14 +27,17 @@ public final class TestCosmetics {
 
     public static int wings = -1;
     public static boolean glint;
-    public static int petals = -1;
+    /** Aura variant (-1 = off), how many petals spiral around you, how fast (1 = normal). */
+    public static int aura = -1;
+    public static int amount = 14;
+    public static float speed = 1.6f;
     private static int tick;
 
     private TestCosmetics() {
     }
 
     public static boolean any() {
-        return wings >= 0 || glint || petals >= 0;
+        return wings >= 0 || glint || aura >= 0;
     }
 
     private static int index(String[] all, String v, int def) {
@@ -55,46 +58,55 @@ public final class TestCosmetics {
                 glint = !glint;
                 TikiGambleClient.chat("§d[Light] §7Test glint skin: " + (glint ? "§aon" : "§coff") + " §8- press F5 to look");
             }
-            case "petals", "aura" -> {
-                petals = index(PETALS, variant, petals < 0 ? 0 : petals);
-                TikiGambleClient.chat("§d[Light] §7Test aura: §f" + PETALS[petals] + " §8(" + String.join(", ", PETALS) + ")");
+            case "aura", "petals" -> {
+                aura = index(PETALS, variant, aura < 0 ? 0 : aura);
+                TikiGambleClient.chat("\u00a7d[Light] \u00a77Test aura: \u00a7f" + PETALS[aura] + " \u00a78(" + String.join(", ", PETALS) + ") \u00b7 amount " + amount + " \u00b7 speed " + speed);
+            }
+            case "amount" -> {
+                try {
+                    amount = Math.max(4, Math.min(40, Integer.parseInt(variant.trim())));
+                } catch (Exception e) {
+                    amount = 14;
+                }
+                TikiGambleClient.chat("\u00a7d[Light] \u00a77Aura amount: \u00a7f" + amount + " \u00a78(4-40)");
+            }
+            case "speed" -> {
+                try {
+                    speed = Math.max(0.2f, Math.min(5f, Float.parseFloat(variant.trim().replace(',', '.'))));
+                } catch (Exception e) {
+                    speed = 1.6f;
+                }
+                TikiGambleClient.chat("\u00a7d[Light] \u00a77Aura speed: \u00a7f" + speed + " \u00a78(0.2-5)");
             }
             case "off" -> {
                 wings = -1;
                 glint = false;
-                petals = -1;
+                aura = -1;
                 TikiGambleClient.chat("§d[Light] §7Test cosmetics off.");
             }
-            default -> TikiGambleClient.chat("§d[Light] §7/light testcosmetic wings|glint|petals|off §8[variant] - only you see them, until restart");
+            default -> TikiGambleClient.chat("§d[Light] §7/light testcosmetic wings|glint|aura|amount|speed|off §8[variant] - only you see them, until restart");
         }
         return 1;
     }
 
-    /** Petal aura: a few of Minecraft's own particles drifting around you. */
+    /** Trail while you walk: a few of Minecraft's own particles stay behind you and fade slowly. */
     public static void tick(Minecraft mc) {
-        if (petals < 0 || mc.player == null || mc.level == null || mc.isPaused()) return;
-        if (++tick % 4 != 0) return;
+        if (aura < 0 || mc.player == null || mc.level == null || mc.isPaused()) return;
+        double mx = mc.player.getX() - mc.player.xo, mz = mc.player.getZ() - mc.player.zo;
+        if (mx * mx + mz * mz < 0.0025) return; // standing: only the spiral
+        if (++tick % 2 != 0) return;
         RandomSource r = mc.player.getRandom();
-        boolean firstPerson = mc.options.getCameraType() == CameraType.FIRST_PERSON;
-        ParticleOptions p = switch (petals) {
+        ParticleOptions p = switch (aura) {
             case 1 -> ParticleTypes.SNOWFLAKE;
             case 2 -> ParticleTypes.WHITE_ASH;
             case 3 -> ParticleTypes.SOUL_FIRE_FLAME;
             case 4 -> ParticleTypes.SPORE_BLOSSOM_AIR;
             default -> ParticleTypes.CHERRY_LEAVES;
         };
-        double a = r.nextDouble() * Math.PI * 2;
-        double rad = 0.55 + r.nextDouble() * 0.35;
-        double x = mc.player.getX() + Math.cos(a) * rad;
-        double z = mc.player.getZ() + Math.sin(a) * rad;
-        double y = mc.player.getY() + 0.2 + r.nextDouble() * 1.9;
-        if (firstPerson) {
-            // never right in front of your eyes: only behind and beside you
-            double look = Math.toRadians(mc.player.getYRot() + 90);
-            double dx = Math.cos(a) - Math.cos(look), dz = Math.sin(a) - Math.sin(look);
-            if (dx * dx + dz * dz < 1.2) return;
-        }
-        double vy = petals == 3 ? 0.01 : petals == 0 ? -0.02 : 0.0;
+        double x = mc.player.getX() - mx * 2 + (r.nextDouble() - 0.5) * 0.6;
+        double z = mc.player.getZ() - mz * 2 + (r.nextDouble() - 0.5) * 0.6;
+        double y = mc.player.getY() + 0.2 + r.nextDouble() * 1.4;
+        double vy = aura == 3 ? 0.01 : 0.0;
         mc.level.addParticle(p, x, y, z, 0.0, vy, 0.0);
     }
 }
