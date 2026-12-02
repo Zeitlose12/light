@@ -73,8 +73,26 @@ jobs:
         run: |
           V="${{ steps.ver.outputs.version }}"
           BASE="${V%%-*}"
-          awk -v v="## $BASE" 'index($0, v)==1 {p=1; print; next} /^## / {p=0} p' CHANGELOG.md > notes.md
+          awk -v v="## $BASE" 'index($0, v)==1 {p=1; print; next} /^## / {p=0} p' CHANGELOG.md > section.md
+          # an alpha/beta build: what changed in this build ("#### alpha.N" in the changelog)
+          : > changes.md
+          if [[ "$V" == *-* ]]; then
+            B="${V#*-}"
+            awk -v b="#### $B" '$0==b {p=1; next} /^##/ || /^---/ {p=0} p' section.md | sed '/^\s*$/d' > changes.md
+          fi
           {
+            if [ -s changes.md ]; then
+              echo "## What's new in this build"
+              cat changes.md
+              echo
+              echo '<details><summary>Everything in '"$BASE"'</summary>'
+              echo
+              cat section.md
+              echo
+              echo '</details>'
+            else
+              cat section.md
+            fi
             echo
             echo '---'
             echo '**SHA-256**'
@@ -82,8 +100,7 @@ jobs:
             cat build/libs/*.sha256
             echo '```'
             echo 'Built by GitHub Actions from this exact source code. Check your download with `sha256sum` (Linux/macOS) or `Get-FileHash` (Windows PowerShell).'
-          } >> notes.md
-
+          } > notes.md
       - uses: softprops/action-gh-release@v2
         if: steps.ver.outputs.publish == 'true'
         with:
@@ -104,11 +121,13 @@ jobs:
           HASH=$(cut -d' ' -f1 "build/libs/$JAR.sha256")
           if [[ "$V" == *-* ]]; then KIND="🟣 Alpha"; COLOR=11032055; else KIND="🟡 Stable"; COLOR=16106818; fi
           URL="https://github.com/${{ github.repository }}/releases/tag/v$V"
-          jq -n --arg t "Light $V" --arg u "$URL" --arg k "$KIND" --arg j "$JAR" --arg h "$HASH" --argjson c "$COLOR" '{
+          if [ -s changes.md ]; then CH=$(cat changes.md); else CH=$(grep -E '^- ' section.md | head -20); fi
+          CH=$(printf '%s' "$CH" | head -c 3500)
+          jq -n --arg t "Light $V" --arg u "$URL" --arg k "$KIND" --arg j "$JAR" --arg h "$HASH" --arg ch "$CH" --argjson c "$COLOR" '{
             username: "Light",
             embeds: [{
               title: $t, url: $u, color: $c,
-              description: ($k + " release – built by GitHub Actions from the source code."),
+              description: ($k + " release – built by GitHub Actions from the source code.\n\n" + $ch),
               fields: [
                 {name: "Download", value: ("[" + $j + "](" + $u + ")")},
                 {name: "SHA-256", value: ("`" + $h + "`")},
