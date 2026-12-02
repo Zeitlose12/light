@@ -173,7 +173,8 @@ public final class CosmeticsScreen extends Screen {
         ctx.text(this.font, Component.literal("§8see them."), this.x0 + 10, this.y1 - 24, -1);
 
         // middle: you
-        this.preview(ctx, this.colL + 4, this.y0 + 8, this.colR - 4, this.y1 - 22);
+        int pcx = (this.colL + this.colR) / 2, pw = Math.min(this.colR - this.colL - 8, 120);
+        this.preview(ctx, pcx - pw / 2, this.y0 + 12, pcx + pw / 2, this.y1 - 24);
         String hint = "§8drag to turn";
         ctx.text(this.font, Component.literal(hint), (this.colL + this.colR) / 2 - this.font.width("drag to turn") / 2, this.y1 - 16, -1);
 
@@ -306,6 +307,8 @@ public final class CosmeticsScreen extends Screen {
             EntityRenderState st = r.createRenderState(p, 1f);
             st.shadowPieces.clear();
             st.outlineColor = 0;
+            st.nameTag = null;      // no name plate over the preview
+            st.scoreText = null;
             if (st instanceof LivingEntityRenderState ls) {
                 ls.bodyRot = 180f + yaw;
                 ls.yRot = 0f;
@@ -317,7 +320,7 @@ public final class CosmeticsScreen extends Screen {
             Quaternionf cam = new Quaternionf().rotateX((float) Math.toRadians(-8));
             Quaternionf rot = new Quaternionf().rotateZ((float) Math.PI).mul(cam);
             Vector3f tr = new Vector3f(0f, st.boundingBoxHeight / 2f + 0.0625f, 0f);
-            float scale = (py1 - py0) * 0.40f;
+            float scale = (py1 - py0) * 0.30f;
             ctx.entity(st, scale, tr, rot, cam, px0, py0, px1, py1);
         } catch (Throwable t) {
             ctx.centeredText(this.font, Component.literal("§8Preview not available"), (px0 + px1) / 2, (py0 + py1) / 2, -1);

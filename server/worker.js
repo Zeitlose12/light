@@ -1,7 +1,7 @@
 // Light Crew live looks - Cloudflare Worker (free plan).
 //
 // GET  /looks  -> {"<uuid>": {"line": 4, "bobber": 5, "t": 1764600000000}, ...}
-// POST /look   -> body {"name", "uuid", "serverId", "line", "bobber", "c": {w, ws, wz, a, aa, as, g}}
+// POST /look   -> {"payload": "{name, uuid, ts, line, bobber, c}", "sig", "key", "keyExpires", "keySig"}
 //      Any Light user may set their own cosmetics ("c"); line and bobber only for Light Crew members.
 // GET  /profile?uuid=<32 hex> -> only what Light needs from the player's selected SkyBlock profile
 //      (sea creature kills, fishing xp, sacks, active pet). Uses the secret HYPIXEL_KEY, never sent anywhere else.
@@ -11,6 +11,8 @@
 // only count for members of crew.json on GitHub (Grundsteuer decides who is in the crew). The client proves who it is the same way a Minecraft server checks a login: it calls Mojang's
 // "join" with a random serverId, and this worker asks Mojang "hasJoined?" for that name + serverId. The
 // player's Minecraft token never leaves the player's PC.
+// (Now: the Minecraft profile key - Mojang signed the player's public key, the player signs the look with
+// the private key, which never leaves the PC. No call to Mojang's session server is needed.)
 //
 // Bindings (Worker -> Settings): KV namespace "CREW", text variable CREW_JSON_URL.
 
@@ -72,19 +74,32 @@ async function crewMembers(env, ctx) {
 }
 
 async function setLook(request, env, ctx) {
+  let outer;
+  try {
+    outer = await request.json();
+  } catch {
+    return text("Bad request", 400);
+  }
   let body;
   try {
-    body = await request.json();
+    body = JSON.parse(String(outer.payload || ""));
   } catch {
     return text("Bad request", 400);
   }
   const name = String(body.name || "");
   const uuid = String(body.uuid || "").replace(/-/g, "").toLowerCase();
-  const serverId = String(body.serverId || "");
+  const ts = Number(body.ts);
   const line = Number(body.line);
   const bobber = Number(body.bobber);
-  if (!/^\w{3,16}$/.test(name) || !/^[0-9a-f]{32}$/.test(uuid) || !/^[0-9a-f]{16,40}$/.test(serverId)) return text("Bad request", 400);
+  if (!/^\w{3,16}$/.test(name) || !/^[0-9a-f]{32}$/.test(uuid) || !Number.isFinite(ts)) return text("Bad request", 400);
   if (!Number.isInteger(line) || !Number.isInteger(bobber) || line < 0 || bobber < 0 || line > MAX_STYLE || bobber > MAX_STYLE) return text("Bad look", 400);
+  if (Math.abs(Date.now() - ts) > 5 * 60 * 1000) return text("Clock off", 400);
+
+  // 0) really this player? Minecraft profile key: Mojang signed the key, the player signed the look with it.
+  const proof = await verifyProfileKey(env, uuid, outer);
+  if (proof !== true) return text("Login check failed: " + proof, 401);
+  const ok = await verifyRsa("SHA-256", b64(outer.key), b64(outer.sig), new TextEncoder().encode(String(outer.payload)));
+  if (!ok) return text("Login check failed: signature", 401);
 
   // 1) in the crew? (only matters for line and bobber)
   const members = await crewMembers(env, ctx);
@@ -92,18 +107,13 @@ async function setLook(request, env, ctx) {
   const cos = cleanCosmetics(body.c);
   if (!crew && !cos) return text("Nothing to save", 400);
 
-  // 2) really this player? (Mojang session check)
-  const check = await fetch("https://sessionserver.mojang.com/session/minecraft/hasJoined?username=" + encodeURIComponent(name) + "&serverId=" + encodeURIComponent(serverId));
-  if (check.status !== 200) return text("Login check failed", 401);
-  const profile = await check.json();
-  if (String(profile.id || "").toLowerCase() !== uuid) return text("Login check failed", 401);
-
   // 3) save (one key for all looks; only a few writes a day)
   const looks = (await env.CREW.get(LOOKS_KEY, "json")) || {};
   const now = Date.now();
   const old = looks[uuid];
   if (old && now - (old.t || 0) < 10000) return text("Too fast, try again in a few seconds", 429); // saves KV writes
-  const entry = { t: now };
+  if (old && old.ts && ts <= old.ts) return text("Old request", 409); // a copied request can't be sent again
+  const entry = { t: now, ts };
   if (crew) {
     entry.line = line;
     entry.bobber = bobber;
@@ -194,4 +204,61 @@ function cleanCosmetics(c) {
     as: num(c.as, 0.2, 5, 1.6),
     g: c.g === true,
   };
+}
+
+// ---------------------------------------------------------------- Minecraft profile key check
+
+function b64(s) {
+  const bin = atob(String(s || ""));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function verifyRsa(hash, spki, signature, data) {
+  try {
+    const key = await crypto.subtle.importKey("spki", spki, { name: "RSASSA-PKCS1-v1_5", hash }, false, ["verify"]);
+    return await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, signature, data);
+  } catch {
+    return false;
+  }
+}
+
+let MOJANG_KEYS = null; // per Worker instance
+
+// Mojang's public keys for player certificates: from the MOJANG_KEYS variable (JSON of
+// api.minecraftservices.com/publickeys) or fetched from Mojang.
+async function mojangKeys(env) {
+  if (MOJANG_KEYS) return MOJANG_KEYS;
+  let data = null;
+  if (env.MOJANG_KEYS) {
+    try {
+      data = JSON.parse(env.MOJANG_KEYS);
+    } catch {}
+  }
+  if (!data) {
+    const res = await fetch("https://api.minecraftservices.com/publickeys");
+    if (res.ok) data = await res.json();
+  }
+  if (!data || !data.playerCertificateKeys) return null;
+  MOJANG_KEYS = data.playerCertificateKeys.map((k) => b64(k.publicKey));
+  return MOJANG_KEYS;
+}
+
+// Same check Minecraft servers do for chat keys: Mojang signed (uuid, expiry, public key) with SHA1withRSA.
+async function verifyProfileKey(env, uuid, outer) {
+  const expires = Number(outer.keyExpires);
+  if (!Number.isFinite(expires) || expires < Date.now()) return "key expired";
+  const keys = await mojangKeys(env);
+  if (!keys) return "Mojang keys not available";
+  const pub = b64(outer.key);
+  const signed = new Uint8Array(24 + pub.length);
+  const dv = new DataView(signed.buffer);
+  dv.setBigUint64(0, BigInt("0x" + uuid.slice(0, 16)));
+  dv.setBigUint64(8, BigInt("0x" + uuid.slice(16)));
+  dv.setBigUint64(16, BigInt(expires));
+  signed.set(pub, 24);
+  const keySig = b64(outer.keySig);
+  for (const k of keys) if (await verifyRsa("SHA-1", k, keySig, signed)) return true;
+  return "key not signed by Mojang";
 }

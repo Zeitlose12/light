@@ -8,7 +8,7 @@
 - **Aura** – petals, snow, ash, soul flames or spores spiralling from your feet up to your head, with amount and speed; leaves a fading trail when you walk
 - **Glint skin** – the enchantment shimmer over your whole character
 - **Line & bobber** moved here (Light Crew)
-- **Seen by other Light users** – your cosmetics are shared through Light's own small server (login checked by Mojang, nothing else stored); switch others' cosmetics off any time
+- **Seen by other Light users** – your cosmetics are shared through Light's own small server (checked with your Minecraft profile key, nothing else stored); switch others' cosmetics off any time
 - Cheap on purpose: a few textured feathers, Minecraft's own glint, a handful of petals – no particle clouds
 
 ### 🎨 Themes

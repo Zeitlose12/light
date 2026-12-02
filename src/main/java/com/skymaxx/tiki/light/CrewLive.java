@@ -9,7 +9,6 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -44,6 +43,7 @@ public final class CrewLive {
     private static volatile long pushAt = -1L;
     private static volatile boolean pushing;
     private static volatile boolean announce;
+    private static volatile boolean warned;
     private static int tick;
 
     private CrewLive() {
@@ -158,22 +158,32 @@ public final class CrewLive {
         pushing = true;
         Thread th = new Thread(() -> {
             try {
-                byte[] rnd = new byte[20];
-                new SecureRandom().nextBytes(rnd);
-                StringBuilder sid = new StringBuilder();
-                for (byte b : rnd) sid.append(String.format("%02x", b));
-                // the same step as joining a server: Mojang notes "this player joins <sid>" (token stays here)
-                mc.services().sessionService().joinServer(user.getProfileId(), user.getAccessToken(), sid.toString());
+                // signed with your Minecraft profile key (the one Minecraft uses for chat): the private key stays on
+                // this PC; the server checks Mojang's signature on the public key and yours on the look
+                java.util.Optional<net.minecraft.world.entity.player.ProfileKeyPair> kp = mc.getProfileKeyPairManager().prepareKeyPair().get(15, java.util.concurrent.TimeUnit.SECONDS);
+                if (kp.isEmpty()) throw new IllegalStateException("no profile key");
+                net.minecraft.world.entity.player.ProfilePublicKey.Data d = kp.get().publicKey().data();
                 JsonObject body = new JsonObject();
                 body.addProperty("name", user.getName());
                 body.addProperty("uuid", Crew.key(user.getProfileId()));
-                body.addProperty("serverId", sid.toString());
+                body.addProperty("ts", System.currentTimeMillis());
                 body.addProperty("line", line);
                 body.addProperty("bobber", bobber);
                 body.add("c", look.toJson());
+                String payload = body.toString();
+                java.security.Signature sig = java.security.Signature.getInstance("SHA256withRSA");
+                sig.initSign(kp.get().privateKey());
+                sig.update(payload.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                java.util.Base64.Encoder b64 = java.util.Base64.getEncoder();
+                JsonObject env = new JsonObject();
+                env.addProperty("payload", payload);
+                env.addProperty("sig", b64.encodeToString(sig.sign()));
+                env.addProperty("key", b64.encodeToString(d.key().getEncoded()));
+                env.addProperty("keyExpires", d.expiresAt().toEpochMilli());
+                env.addProperty("keySig", b64.encodeToString(d.keySignature()));
                 HttpRequest req = HttpRequest.newBuilder(URI.create(SERVER + "/look")).timeout(Duration.ofSeconds(10))
                     .header("User-Agent", "Light-Mod (Fabric, crew looks)").header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build();
+                    .POST(HttpRequest.BodyPublishers.ofString(env.toString())).build();
                 HttpResponse<String> res = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
                 if (res.statusCode() == 200) {
                     String me = Crew.key(user.getProfileId());
@@ -181,12 +191,16 @@ public final class CrewLive {
                     if (look.any()) COS.put(me, look);
                     else COS.remove(me);
                     if (say) TikiGambleClient.chat("§d[Light] §7Your look is live for other Light users.");
-                } else if (say) {
-                    TikiGambleClient.chat("§c[Light] Your look couldn't be shared (" + res.statusCode() + "). Others see the one from the crew list.");
+                } else if (say || !warned) {
+                    warned = true;
+                    TikiGambleClient.chat("§c[Light] Your look couldn't be shared (" + res.statusCode() + " " + res.body().trim() + "). It shows for you anyway.");
                 }
             } catch (Throwable t) {
                 TikiGambleClient.LOGGER.debug("[Light] crew look not sent", t);
-                if (say) TikiGambleClient.chat("§c[Light] Your look couldn't be shared right now. Try again later.");
+                if (say || !warned) {
+                    warned = true;
+                    TikiGambleClient.chat("§c[Light] Your look couldn't be shared right now (" + t.getClass().getSimpleName() + "). It shows for you anyway.");
+                }
             } finally {
                 pushing = false;
             }
