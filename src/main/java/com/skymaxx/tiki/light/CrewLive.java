@@ -42,6 +42,8 @@ public final class CrewLive {
     private static volatile boolean loadedOnce;
     private static volatile long pushAt = -1L;
     private static volatile boolean pushing;
+    /** When the last look was sent: the server takes one change per 10 s, so the next one waits for that. */
+    private static volatile long sentAt;
     private static volatile boolean announce;
     private static volatile boolean warned;
     /** "Delete my look": the next push asks the server to forget you. */
@@ -91,8 +93,10 @@ public final class CrewLive {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
         long now = System.currentTimeMillis();
+        if (pushAt > 0 && now >= pushAt && now - sentAt < 11_000L) pushAt = sentAt + 11_000L;
         if (pushAt > 0 && now >= pushAt && !pushing) {
             pushAt = -1L;
+            sentAt = now;
             push(mc);
         }
         // reading others' looks: crew looks and/or cosmetics switched on (your own look is always shared)
@@ -222,6 +226,11 @@ public final class CrewLive {
                         COS.remove(me);
                         TikiGambleClient.chat("§d[Light] §7Your look was deleted from Light's server.");
                     } else if (say) TikiGambleClient.chat("§d[Light] §7Your look is live for other Light users.");
+                } else if (res.statusCode() == 429) {
+                    // too fast: quietly try again once the server takes the next change (your newest pick is sent)
+                    if (pushAt < 0) pushAt = System.currentTimeMillis() + 11_000L;
+                    if (say) announce = true;
+                    if (del) deleting = true;
                 } else if (say || !warned) {
                     warned = true;
                     TikiGambleClient.chat("§c[Light] Your look couldn't be shared (" + res.statusCode() + " " + res.body().trim() + "). It shows for you anyway.");

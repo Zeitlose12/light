@@ -20,6 +20,9 @@
 - Fishing animations only start where their sea creatures live (Backwater Bayou, Crimson Isle, Jerry's Workshop)
 - `/light api` – prepared for Light's Hypixel API key (your own fishing data)
 
+### 🐛 Alpha fixes
+- **alpha.2** – changing your look quickly no longer shows "429 Too fast": Light waits for the server and sends your newest pick by itself
+
 ---
 
 ## 1.4.0 – Gambling, HUDs, Calculator & Cosmetics
