@@ -25,9 +25,23 @@
 - Fishing animations only start where their sea creatures live (Backwater Bayou, Crimson Isle, Jerry's Workshop)
 - `/light api` – prepared for Light's Hypixel API key (your own fishing data)
 
-### 🐛 Alpha fixes
-- **alpha.3** – Light Wrapped
-- **alpha.2** – changing your look quickly no longer shows "429 Too fast": Light waits for the server and sends your newest pick by itself
+### 🧪 Alpha builds
+<!-- newest first. Each "#### alpha.N" block is what GitHub and Discord show for that build. -->
+
+#### alpha.3
+- ✨ **New:** Light Wrapped – your fishing month and year in five cards, `/light wrapped` or History → Light Wrapped
+- ✨ **New:** real heads for Titanoboa, Lord Jawbus, Thunder and Plhlegblast
+- 🔧 **Changed:** History, Journal and Wrapped are listed on "What Light sends" as local only
+
+#### alpha.2
+- 🐛 **Fixed:** changing your look quickly showed "429 Too fast" – Light now waits for the server and sends your newest pick by itself
+- 🐛 **Fixed:** "Delete my look" could get lost when the server was busy
+
+#### alpha.1
+- ✨ **New:** Cosmetics window with wings, aura, glint skin, line and bobber and a live preview of you
+- ✨ **New:** looks are shared with other Light users through Light's own server
+- 🔧 **Changed:** the old Cosmetics tab is now **Themes**
+- 🗑️ **Removed:** the test command `/light testcosmetic`
 
 ---
 
