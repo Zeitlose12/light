@@ -47,7 +47,7 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
             if (TestCosmetics.glint) {
                 out.submitModel(this.getParentModel(), s, pose, RenderTypes.entityGlint(), light, OverlayTexture.NO_OVERLAY, s.outlineColor, null);
             }
-            if (TestCosmetics.wings >= 0 && s.fallFlyingTimeInTicks <= 0) {
+            if (TestCosmetics.wings >= 0 && !s.isFallFlying) {
                 WingModel m = wingModel(TestCosmetics.wings);
                 m.setupAnim(s);
                 pose.pushPose();
