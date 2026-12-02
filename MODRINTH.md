@@ -102,6 +102,8 @@ Only if you **use cosmetics** (or are in the Light Crew), Light's own server (`l
 
 Nothing else – no IP log, no chat, no stats. Entries without a change for **90 days** are deleted automatically, and **"Delete my look"** in the Cosmetics window deletes yours at once. Switch "Others' cosmetics" off to stop loading other players' looks. Your Minecraft login never leaves your PC.
 
+**Open & checkable:** every request Light can make is listed on [What Light sends](https://github.com/Zeitlose12/light/blob/main/TRANSPARENCY.md). The full source is on [GitHub](https://github.com/Zeitlose12/light), and every GitHub release is built from it automatically with a SHA-256 checksum.
+
 ---
 
 ## ⌨️ Commands

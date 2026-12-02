@@ -1,6 +1,6 @@
 # 📜 Changelog
 
-## 1.5.0 – Cosmetics
+## 1.5.0 – Cosmetics (alpha)
 
 ### ✨ Cosmetics window
 - **New Cosmetics tab** – its own window with **you, live**: drag to turn your character and see every cosmetic right away

@@ -1,11 +1,40 @@
+<div align="center">
+
 # ⚡ Light
 
-**Fishing gambling animations, a dye tracker and handy fishing HUDs for Hypixel SkyBlock.**
+**Fishing, but it feels like opening a case.**
+Gambling animations, a dye tracker, cosmetics and clean fishing HUDs for Hypixel SkyBlock.
 
-Light turns your rarest fishing drops into a show – and keeps you from insta-selling millions by accident.
+[![Build](https://github.com/Zeitlose12/light/actions/workflows/build.yml/badge.svg)](https://github.com/Zeitlose12/light/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/Zeitlose12/light?label=stable&color=f5c542)](https://github.com/Zeitlose12/light/releases/latest)
+[![Alpha](https://img.shields.io/github/v/release/Zeitlose12/light?include_prereleases&label=alpha&color=a855f7)](https://github.com/Zeitlose12/light/releases)
+![Minecraft](https://img.shields.io/badge/Minecraft-26.2-3c8527)
+![Fabric](https://img.shields.io/badge/loader-Fabric-dbd0b4)
+[![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-> 🎣 Client-side Fabric mod for **Minecraft 26.2** · by **Grundsteuer**
-> Wiki Tiki & Titanoboa animations from **SkyMaxx** by **Rachie** (MIT)
+**[⬇ Download](#-download)** · **[🔒 What Light sends](TRANSPARENCY.md)** · **[🛡️ Security](SECURITY.md)** · **[📜 Changelog](CHANGELOG.md)**
+
+*Client-side Fabric mod by **Grundsteuer** · Wiki Tiki & Titanoboa animations from **SkyMaxx** by **Rachie** (MIT)*
+
+</div>
+
+---
+
+## ⬇ Download
+
+| Channel | Version | For |
+|---|---|---|
+| 🟡 **Stable** | [latest release](https://github.com/Zeitlose12/light/releases/latest) – **1.4.0** | everyone |
+| 🟣 **Alpha** | [pre-releases](https://github.com/Zeitlose12/light/releases) – **1.5.0-alpha** | testers – the cosmetics are being built right now, expect changes and bugs |
+
+Every jar on GitHub is **built by GitHub Actions straight from this source code** and comes with a **SHA-256 checksum**, so you can check that your file is exactly that build:
+
+```
+Windows (PowerShell):  Get-FileHash .\Light-1.4.0.jar
+Linux / macOS:         sha256sum Light-1.4.0.jar
+```
+
+The hash must match the one in the release notes.
 
 ---
 
@@ -17,6 +46,7 @@ Light turns your rarest fishing drops into a show – and keeps you from insta-s
 - 🔒 **Bazaar lock** – no more accidental "Sell Sacks Now"
 - 🏆 **35 achievements** + 8 secret ones
 - 🧮 **Drop calculator** – your chance per kill with your Magic Find per mob (Looting, Bestiary, Bobbin' Time, shards, sets)
+- 🪽 **Cosmetics** *(alpha)* – wings, aura and glint skin, seen by every Light user – free, never sold
 - 🖌️ **14 themes** for the menu and the HUDs
 
 Everything in one menu: **`/light`**
@@ -100,7 +130,7 @@ Only if you **use cosmetics** (or are in the Light Crew), Light's own server (`l
 - the **cosmetics you picked** and when you last changed them
 - a one-way **fingerprint** of your private Light token (the token itself stays on your PC: Windows `%APPDATA%\.light`, Mac `~/Library/Application Support/Light`, Linux `~/.light`)
 
-Nothing else – no IP log, no chat, no stats. Entries without a change for **90 days** are deleted automatically, and **"Delete my look"** in the Cosmetics window deletes yours at once. Switch "Others' cosmetics" off to stop loading other players' looks. Your Minecraft login never leaves your PC.
+Nothing else – no IP log, no chat, no stats. Every request Light can make is listed in **[TRANSPARENCY.md](TRANSPARENCY.md)**. Entries without a change for **90 days** are deleted automatically, and **"Delete my look"** in the Cosmetics window deletes yours at once. Switch "Others' cosmetics" off to stop loading other players' looks. Your Minecraft login never leaves your PC.
 
 ---
 
@@ -129,13 +159,13 @@ Nothing else – no IP log, no chat, no stats. Entries without a change for **90
 
 ## 🛠️ Building from source
 
-Requires **Java 25**:
+Requires **Java 25** and **Gradle 9.8**:
 
 ```
-./gradlew build
+gradle build
 ```
 
-The jar ends up in `build/libs/`.
+The jar ends up in `build/libs/`. That is the exact same command GitHub Actions runs for every release ([workflow](.github/workflows/build.yml)).
 
 ---
 
@@ -193,6 +223,17 @@ With a lot of Magic Find you will look a bit luckier than you really are.
 
 Light started as a fork of SkyMaxx by Rachie, which brought the Wiki Tiki and Titanoboa animations. Everything else – the bug fixes and all new features – was built by Grundsteuer with the help of AI.
 </details>
+
+---
+
+## 🗺️ Roadmap
+
+- **1.5 – Cosmetics** *(alpha)* – wings, aura, glint skin, live looks for every Light user
+- **Hypixel API** – dye kills, sack value and pet straight from your profile (waiting for Hypixel's approval of Light's API key)
+- **Light Wrapped** – your fishing month and year as a shareable card
+- Lava, Spooky and Winter animations out of testing
+
+Ideas or bugs? Open an **[issue](https://github.com/Zeitlose12/light/issues)**.
 
 ---
 

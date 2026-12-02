@@ -1,0 +1,75 @@
+name: Build
+
+# Every push is built from source on GitHub's servers.
+# A tag like v1.4.0 becomes a release, v1.5.0-alpha.1 becomes a pre-release.
+# Each jar comes with a SHA-256 checksum so anyone can check that the file
+# they downloaded is exactly the one built from this source code.
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.2'
+
+      - name: Build
+        run: gradle build --no-daemon
+
+      - name: Checksum
+        run: |
+          cd build/libs
+          rm -f *-sources.jar.sha256
+          for f in *.jar; do sha256sum "$f" > "$f.sha256"; done
+          echo '### SHA-256' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat *.sha256 >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Light-${{ github.sha }}
+          path: build/libs/
+
+      - name: Release notes
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          BASE="${V%%-*}"
+          awk -v v="## $BASE" 'index($0, v)==1 {p=1; print; next} /^## / {p=0} p' CHANGELOG.md > notes.md
+          {
+            echo
+            echo '---'
+            echo '**SHA-256**'
+            echo '```'
+            cat build/libs/*.sha256
+            echo '```'
+            echo 'Built by GitHub Actions from this exact source code. Check your download with `sha256sum` (Linux/macOS) or `Get-FileHash` (Windows PowerShell).'
+          } >> notes.md
+
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: Light ${{ github.ref_name }}
+          body_path: notes.md
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: |
+            build/libs/*.jar
+            build/libs/*.sha256
