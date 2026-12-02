@@ -160,9 +160,13 @@ public final class CrewLive {
             try {
                 // signed with your Minecraft profile key (the one Minecraft uses for chat): the private key stays on
                 // this PC; the server checks Mojang's signature on the public key and yours on the look
-                java.util.Optional<net.minecraft.world.entity.player.ProfileKeyPair> kp = mc.getProfileKeyPairManager().prepareKeyPair().get(15, java.util.concurrent.TimeUnit.SECONDS);
-                if (kp.isEmpty()) throw new IllegalStateException("no profile key");
-                net.minecraft.world.entity.player.ProfilePublicKey.Data d = kp.get().publicKey().data();
+                // Without a profile key (e.g. chat keys turned off by a mod) Light uses a private token kept in
+                // config/light/look_token.txt: the first look you share binds your UUID to it.
+                java.util.Optional<net.minecraft.world.entity.player.ProfileKeyPair> kp = java.util.Optional.empty();
+                try {
+                    kp = mc.getProfileKeyPairManager().prepareKeyPair().get(15, java.util.concurrent.TimeUnit.SECONDS);
+                } catch (Throwable ignored) {
+                }
                 JsonObject body = new JsonObject();
                 body.addProperty("name", user.getName());
                 body.addProperty("uuid", Crew.key(user.getProfileId()));
@@ -171,16 +175,20 @@ public final class CrewLive {
                 body.addProperty("bobber", bobber);
                 body.add("c", look.toJson());
                 String payload = body.toString();
-                java.security.Signature sig = java.security.Signature.getInstance("SHA256withRSA");
-                sig.initSign(kp.get().privateKey());
-                sig.update(payload.getBytes(java.nio.charset.StandardCharsets.UTF_8));
                 java.util.Base64.Encoder b64 = java.util.Base64.getEncoder();
                 JsonObject env = new JsonObject();
                 env.addProperty("payload", payload);
-                env.addProperty("sig", b64.encodeToString(sig.sign()));
-                env.addProperty("key", b64.encodeToString(d.key().getEncoded()));
-                env.addProperty("keyExpires", d.expiresAt().toEpochMilli());
-                env.addProperty("keySig", b64.encodeToString(d.keySignature()));
+                env.addProperty("token", token());
+                if (kp.isPresent()) {
+                    net.minecraft.world.entity.player.ProfilePublicKey.Data d = kp.get().publicKey().data();
+                    java.security.Signature sig = java.security.Signature.getInstance("SHA256withRSA");
+                    sig.initSign(kp.get().privateKey());
+                    sig.update(payload.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    env.addProperty("sig", b64.encodeToString(sig.sign()));
+                    env.addProperty("key", b64.encodeToString(d.key().getEncoded()));
+                    env.addProperty("keyExpires", d.expiresAt().toEpochMilli());
+                    env.addProperty("keySig", b64.encodeToString(d.keySignature()));
+                }
                 HttpRequest req = HttpRequest.newBuilder(URI.create(SERVER + "/look")).timeout(Duration.ofSeconds(10))
                     .header("User-Agent", "Light-Mod (Fabric, crew looks)").header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(env.toString())).build();
@@ -207,6 +215,26 @@ public final class CrewLive {
         }, "Light crew look");
         th.setDaemon(true);
         th.start();
+    }
+
+    /** Your private look token (config/light/look_token.txt), made once. Only ever sent to Light's server. */
+    private static String token() {
+        try {
+            java.nio.file.Path f = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve(LightFiles.FOLDER).resolve("look_token.txt");
+            if (java.nio.file.Files.isRegularFile(f)) {
+                String t = java.nio.file.Files.readString(f).trim();
+                if (t.matches("[0-9a-f]{64}")) return t;
+            }
+            byte[] r = new byte[32];
+            new java.security.SecureRandom().nextBytes(r);
+            StringBuilder b = new StringBuilder();
+            for (byte x : r) b.append(String.format("%02x", x));
+            java.nio.file.Files.createDirectories(f.getParent());
+            java.nio.file.Files.writeString(f, b.toString());
+            return b.toString();
+        } catch (Throwable t) {
+            return "";
+        }
     }
 
     private static int clamp(int v, int n) {

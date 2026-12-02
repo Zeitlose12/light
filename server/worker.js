@@ -51,7 +51,12 @@ async function getLooks(request, env, ctx) {
   const hit = await cache.match(key);
   if (hit) return hit;
   const looks = (await env.CREW.get(LOOKS_KEY, "json")) || {};
-  const res = json(looks, 200, 20);
+  const pub = {};
+  for (const [k, v] of Object.entries(looks)) {
+    const { th, ts, ...rest } = v; // never publish the token hash
+    pub[k] = rest;
+  }
+  const res = json(pub, 200, 20);
   ctx.waitUntil(cache.put(key, res.clone()));
   return res;
 }
@@ -95,11 +100,17 @@ async function setLook(request, env, ctx) {
   if (!Number.isInteger(line) || !Number.isInteger(bobber) || line < 0 || bobber < 0 || line > MAX_STYLE || bobber > MAX_STYLE) return text("Bad look", 400);
   if (Math.abs(Date.now() - ts) > 5 * 60 * 1000) return text("Clock off", 400);
 
-  // 0) really this player? Minecraft profile key: Mojang signed the key, the player signed the look with it.
-  const proof = await verifyProfileKey(env, uuid, outer);
-  if (proof !== true) return text("Login check failed: " + proof, 401);
-  const ok = await verifyRsa("SHA-256", b64(outer.key), b64(outer.sig), new TextEncoder().encode(String(outer.payload)));
-  if (!ok) return text("Login check failed: signature", 401);
+  // 0) really this player?
+  //    a) Minecraft profile key: Mojang signed the key, the player signed the look with it (strong), or
+  //    b) the player's private Light token: the first look shared binds the UUID to it (for players whose
+  //       chat keys are turned off by a mod).
+  let strong = false;
+  if (outer.key && outer.sig) {
+    const proof = await verifyProfileKey(env, uuid, outer);
+    strong = proof === true && (await verifyRsa("SHA-256", b64(outer.key), b64(outer.sig), new TextEncoder().encode(String(outer.payload))));
+  }
+  const token = String(outer.token || "");
+  const th = /^[0-9a-f]{64}$/.test(token) ? await sha256hex(token) : null;
 
   // 1) in the crew? (only matters for line and bobber)
   const members = await crewMembers(env, ctx);
@@ -111,9 +122,15 @@ async function setLook(request, env, ctx) {
   const looks = (await env.CREW.get(LOOKS_KEY, "json")) || {};
   const now = Date.now();
   const old = looks[uuid];
+  if (!strong) {
+    if (!th) return text("Login check failed", 401);
+    if (old && old.th && old.th !== th) return text("This UUID is bound to another Light install", 401);
+  }
   if (old && now - (old.t || 0) < 10000) return text("Too fast, try again in a few seconds", 429); // saves KV writes
   if (old && old.ts && ts <= old.ts) return text("Old request", 409); // a copied request can't be sent again
   const entry = { t: now, ts };
+  if (th) entry.th = th;
+  else if (old && old.th) entry.th = old.th;
   if (crew) {
     entry.line = line;
     entry.bobber = bobber;
@@ -261,4 +278,9 @@ async function verifyProfileKey(env, uuid, outer) {
   const keySig = b64(outer.keySig);
   for (const k of keys) if (await verifyRsa("SHA-1", k, keySig, signed)) return true;
   return "key not signed by Mojang";
+}
+
+async function sha256hex(s) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
