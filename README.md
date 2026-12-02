@@ -112,6 +112,7 @@ All small, all movable, all on/off.
 - **📜 History** – every drop with price, best hit and coins per hour
 - **📖 Journal** – your fishing story as an old book: rankings, total drops, one page per drop
 - **🍀 Luck meter** and a shareable **stat card**
+- **🎁 Light Wrapped** *(alpha)* – your fishing month and year as five cards, saved as an image with one click
 
 ---
 
@@ -141,6 +142,7 @@ Nothing else – no IP log, no chat, no stats. Every request Light can make is l
 |---|---|
 | `/light` | Opens the menu |
 | `/light edit` | Move all HUDs at once |
+| `/light wrapped` | Your fishing month and year |
 | `/light cosmetics` | Wings, aura, glint skin, line and bobber – with a live preview of you |
 | `/light pvcheck` | Shows which sea creatures Light found in `/pv` |
 | `/tikipreview` | Test Wiki Tiki animation |
@@ -231,7 +233,6 @@ Light started as a fork of SkyMaxx by Rachie, which brought the Wiki Tiki and Ti
 
 - **1.5 – Cosmetics** *(alpha)* – wings, aura, glint skin, live looks for every Light user
 - **Hypixel API** – dye kills, sack value and pet straight from your profile (waiting for Hypixel's approval of Light's API key)
-- **Light Wrapped** – your fishing month and year as a shareable card
 - Lava, Spooky and Winter animations out of testing
 
 Ideas or bugs? Open an **[issue](https://github.com/Zeitlose12/light/issues)**.

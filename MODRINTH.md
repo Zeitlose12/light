@@ -81,6 +81,7 @@ All small, all movable, all on/off.
 - **📜 History** – every drop with price, best hit and coins per hour
 - **📖 Journal** – your fishing story as an old book: rankings, total drops, one page per drop
 - **🍀 Luck meter** and a shareable **stat card**
+- **🎁 Light Wrapped** *(alpha)* – your fishing month and year as five cards, saved as an image with one click
 
 ---
 
@@ -112,6 +113,7 @@ Nothing else – no IP log, no chat, no stats. Entries without a change for **90
 |---|---|
 | `/light` | Opens the menu |
 | `/light edit` | Move all HUDs at once |
+| `/light wrapped` | Your fishing month and year |
 | `/light cosmetics` | Wings, aura, glint skin, line and bobber – with a live preview of you |
 | `/light pvcheck` | Shows which sea creatures Light found in `/pv` |
 | `/tikipreview` | Test Wiki Tiki animation |

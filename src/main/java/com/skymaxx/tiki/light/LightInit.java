@@ -50,6 +50,7 @@ public final class LightInit implements ClientModInitializer {
             .then(ClientCommands.literal("edit").executes(c -> LightInit.openHudEditor()))
             .then(ClientCommands.literal("api").executes(c -> ApiProfile.chat()))
             .then(ClientCommands.literal("cosmetics").executes(c -> LightInit.openCosmetics()))
+            .then(ClientCommands.literal("wrapped").executes(c -> LightInit.openWrapped()))
             .then(ClientCommands.literal("huds").executes(c -> LightInit.openHudEditor()))
             .then(ClientCommands.literal("testtheme").then(ClientCommands.argument("theme", StringArgumentType.word()).suggests((c, b) -> {
                 for (Theme t : Theme.values()) b.suggest(t.name().toLowerCase(Locale.ROOT));
@@ -136,6 +137,7 @@ public final class LightInit implements ClientModInitializer {
             Bestiary.tick(client);
             Calc.tick(client);
             ApiProfile.tick(client);
+            Wrapped.tick(client);
             com.skymaxx.tiki.light.cosmetic.Trail.tick(client);
             if (openRequested) {
                 openRequested = false;
@@ -245,6 +247,12 @@ public final class LightInit implements ClientModInitializer {
     private static int openCosmetics() {
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         mc.execute(() -> mc.gui.setScreen(new com.skymaxx.tiki.light.cosmetic.CosmeticsScreen(null)));
+        return 1;
+    }
+
+    private static int openWrapped() {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        mc.execute(() -> mc.gui.setScreen(new WrappedScreen(null)));
         return 1;
     }
 

@@ -146,18 +146,24 @@ public final class GambleLog {
         d.entries.add(0, e);
         while (d.entries.size() > MAX_ENTRIES) d.entries.remove(d.entries.size() - 1);
         save();
+        Wrapped.onRecord(e);
         Secrets.onRecord(e, prev);
         return e;
     }
 
     public static void setPrice(Entry e, long price) {
         if (e == null || price <= 0 || e.price == price) return;
+        long old = e.price;
         e.price = price;
-        if (!e.test) save();
+        if (!e.test) {
+            save();
+            Wrapped.onPrice(e, old);
+        }
     }
 
     public static void setFanfare(Entry e) {
         if (e == null || e.fanfare) return;
+        if (!e.test && GambleLog.worthy(e)) Wrapped.onFanfare(e);
         e.fanfare = true;
         if (!e.test) save();
     }

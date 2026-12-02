@@ -20,6 +20,8 @@ Light is **client-side only**. It never sends packets to Hypixel, never reads or
 
 **Everything off → Light never goes online.**
 
+Your History, Journal, achievements and **Light Wrapped** are saved only in your `config/light` folder and never sent anywhere.
+
 ---
 
 ## 🗄️ What Light's server stores

@@ -815,6 +815,10 @@ extends Screen {
         y = this.note(y, "Best hit  " + (best == null ? "\u00a78-" : "\u00a7d" + best.drop + " \u00a78\u00b7 \u00a76" + com.skymaxx.tiki.light.LavaPrices.format(best.price)));
         y = this.note(y, "This session  \u00a7a" + com.skymaxx.tiki.light.LavaPrices.format(com.skymaxx.tiki.light.GambleLog.perHour()) + " \u00a77/ h");
         y = this.note(y, "Results  \u00a7f" + list.size() + " \u00a77(" + com.skymaxx.tiki.light.GambleLog.drops(null, withTest) + " with a drop)");
+        this.rows.add(new Row((AbstractWidget)LightButton.create((Component)Component.literal("\u00a7d\u2726 Light Wrapped \u00a78- your month and year"), b -> {
+            if (this.minecraft != null) this.minecraft.gui.setScreen(new com.skymaxx.tiki.light.WrappedScreen(this));
+        }).bounds(x, y + 4, w, 20).build(), y + 4));
+        y += 26;
         if (this.cfg.debug) {
             this.rows.add(new Row((AbstractWidget)LightButton.create((Component)Component.literal("\u00a76Open as Journal \u00a78(Debug)"), b -> {
                 if (this.minecraft != null) this.minecraft.gui.setScreen(new com.skymaxx.tiki.light.JournalScreen(this));

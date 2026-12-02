@@ -197,6 +197,7 @@ public final class DyeKills {
         if (creature == null) {
             return;
         }
+        com.skymaxx.tiki.light.Wrapped.onCatch(creature, doubleHook ? 2 : 1);
         int n = 1;
         if (doubleHook) {
             n *= 2;

@@ -12,6 +12,11 @@
 - Your look stays yours across launchers, instances and versions (one private token per PC); **Delete my look** removes it from the server
 - Cheap on purpose: a few textured feathers, Minecraft's own glint, a handful of petals – no particle clouds
 
+### 🎁 Light Wrapped
+- **Your fishing month and year** in five cards: sea creatures caught and time with a rod, your top sea creature (with its head), your best drop, your luck, and a summary card you can **save as an image**
+- Switch between this month, last month and the year; it starts with the History Light already has
+- `/light wrapped` or **History → Light Wrapped** – everything stays on your PC
+
 ### 🎨 Themes
 - The old Cosmetics tab is now **Themes** – the look of the Light menu and the HUDs
 
@@ -21,6 +26,7 @@
 - `/light api` – prepared for Light's Hypixel API key (your own fishing data)
 
 ### 🐛 Alpha fixes
+- **alpha.3** – Light Wrapped
 - **alpha.2** – changing your look quickly no longer shows "429 Too fast": Light waits for the server and sends your newest pick by itself
 
 ---
