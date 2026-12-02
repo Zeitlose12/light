@@ -23,9 +23,10 @@ public final class WingModel extends Model<AvatarRenderState> {
 
     private static float[][] build() {
         java.util.List<float[]> f = new java.util.ArrayList<>();
-        for (int i = 0; i < 7; i++) f.add(new float[]{2, 0.45f + i * 0.09f, 0.10f + i * 0.13f, 1.05f + i * 0.06f}); // primaries
-        for (int i = 0; i < 6; i++) f.add(new float[]{1, 0.04f + i * 0.08f, 0.02f + i * 0.02f, 0.85f + i * 0.03f}); // secondaries
-        for (int i = 0; i < 8; i++) f.add(new float[]{0, 0.03f + i * 0.12f, 0.04f + i * 0.06f, 0.45f}); // coverts
+        // fewer, more spread feathers so single feathers stay visible
+        for (int i = 0; i < 6; i++) f.add(new float[]{2, 0.50f + i * 0.10f, 0.15f + i * 0.20f, 1.00f + i * 0.08f}); // primaries
+        for (int i = 0; i < 5; i++) f.add(new float[]{1, 0.08f + i * 0.09f, 0.05f + i * 0.04f, 0.80f}); // secondaries
+        for (int i = 0; i < 6; i++) f.add(new float[]{0, 0.05f + i * 0.16f, 0.08f + i * 0.08f, 0.42f}); // coverts
         return f.toArray(new float[0][]);
     }
 

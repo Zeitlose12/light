@@ -63,10 +63,11 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
             final int sd = side;
             pose.pushPose();
             this.getParentModel().body.translateAndRotate(pose);
-            pose.translate(side * 1.5f / 16f, 2.5f / 16f, 2.6f / 16f);
-            pose.mulPose(com.mojang.math.Axis.YP.rotation(-side * (0.55f + flap)));
-            pose.mulPose(com.mojang.math.Axis.ZP.rotation(side * (-0.30f - flap * 0.4f)));
-            pose.mulPose(com.mojang.math.Axis.XP.rotation(0.10f));
+            pose.translate(side * 1.0f / 16f, 1.5f / 16f, 2.4f / 16f);
+            pose.mulPose(com.mojang.math.Axis.YP.rotation(-side * (0.95f + flap)));   // swept well back
+            pose.mulPose(com.mojang.math.Axis.ZP.rotation(side * (-0.45f - flap * 0.4f))); // tips up
+            pose.mulPose(com.mojang.math.Axis.XP.rotation(0.20f));
+            pose.scale(0.58f, 0.58f, 0.58f); // about half the old size
             out.submitCustomGeometry(pose, RenderTypes.entityCutout(WINGS), (p, vc) -> {
                 for (float[] f : feathers) {
                     int row = (int) f[0];
