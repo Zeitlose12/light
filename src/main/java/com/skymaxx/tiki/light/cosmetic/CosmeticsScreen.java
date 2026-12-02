@@ -52,6 +52,8 @@ public final class CosmeticsScreen extends Screen {
     private final List<Tile> tiles = new ArrayList<>();
     private final List<int[]> sliderBoxes = new ArrayList<>();
     private int showOthersY;
+    private int deleteY;
+    private long deleteArmed;
 
     public CosmeticsScreen(Screen parent) {
         super(Component.literal("Light Cosmetics"));
@@ -224,8 +226,12 @@ public final class CosmeticsScreen extends Screen {
             ry += 26;
         }
 
-        // bottom right: others + done
+        // bottom right: delete, others, done
         TikiConfig c = cfg();
+        this.deleteY = this.y1 - 56;
+        boolean armed = System.currentTimeMillis() - this.deleteArmed < 3000;
+        boolean hDel = mx >= rx && mx < rx + rw && my >= this.deleteY && my < this.deleteY + 14;
+        ctx.text(this.font, Component.literal((armed ? "\u00a7c" : hDel ? "\u00a7f" : "\u00a78") + (armed ? "Click again to delete" : "Delete my look from the server")), rx, this.deleteY + 3, -1);
         this.showOthersY = this.y1 - 40;
         boolean others = c == null || c.cosShowOthers;
         boolean hOthers = mx >= rx && mx < rx + rw && my >= this.showOthersY && my < this.showOthersY + 14;
@@ -358,6 +364,15 @@ public final class CosmeticsScreen extends Screen {
         if (mx >= rx && mx < rx + rw && my >= this.showOthersY && my < this.showOthersY + 14 && cfg() != null) {
             cfg().cosShowOthers = !cfg().cosShowOthers;
             cfg().save();
+            return true;
+        }
+        if (mx >= rx && mx < rx + rw && my >= this.deleteY && my < this.deleteY + 14) {
+            if (System.currentTimeMillis() - this.deleteArmed < 3000) {
+                this.deleteArmed = 0;
+                CrewLive.deleteMine();
+            } else {
+                this.deleteArmed = System.currentTimeMillis();
+            }
             return true;
         }
         int dy = this.y1 - 22;

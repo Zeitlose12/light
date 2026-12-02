@@ -9,6 +9,7 @@
 - **Glint skin** – the enchantment shimmer over your whole character
 - **Line & bobber** moved here (Light Crew)
 - **Seen by other Light users** – your cosmetics are shared through Light's own small server (checked with your Minecraft profile key, nothing else stored); switch others' cosmetics off any time
+- Your look stays yours across launchers, instances and versions (one private token per PC); **Delete my look** removes it from the server
 - Cheap on purpose: a few textured feathers, Minecraft's own glint, a handful of petals – no particle clouds
 
 ### 🎨 Themes

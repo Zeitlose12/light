@@ -116,7 +116,7 @@ async function setLook(request, env, ctx) {
   const members = await crewMembers(env, ctx);
   const crew = members.has(uuid);
   const cos = cleanCosmetics(body.c);
-  if (!crew && !cos) return text("Nothing to save", 400);
+  if (!crew && !cos && body.delete !== true) return text("Nothing to save", 400);
 
   // 3) save (one key for all looks; only a few writes a day)
   const looks = (await env.CREW.get(LOOKS_KEY, "json")) || {};
@@ -124,7 +124,16 @@ async function setLook(request, env, ctx) {
   const old = looks[uuid];
   if (!strong) {
     if (!th) return text("Login check failed", 401);
-    if (old && old.th && old.th !== th) return text("This UUID is bound to another Light install", 401);
+    // bound to another PC: only after 14 days without changes may a new install take it over
+    if (old && old.th && old.th !== th && now - (old.t || 0) < 14 * 86400000) return text("This UUID is bound to another Light install (free again 14 days after its last change)", 401);
+  }
+  if (body.delete === true) {
+    // "Delete my look": forget this player completely
+    if (looks[uuid]) {
+      delete looks[uuid];
+      await env.CREW.put(LOOKS_KEY, JSON.stringify(looks));
+    }
+    return json({ ok: true, deleted: true });
   }
   if (old && now - (old.t || 0) < 10000) return text("Too fast, try again in a few seconds", 429); // saves KV writes
   if (old && old.ts && ts <= old.ts) return text("Old request", 409); // a copied request can't be sent again

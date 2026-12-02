@@ -44,6 +44,8 @@ public final class CrewLive {
     private static volatile boolean pushing;
     private static volatile boolean announce;
     private static volatile boolean warned;
+    /** "Delete my look": the next push asks the server to forget you. */
+    private static volatile boolean deleting;
     private static int tick;
 
     private CrewLive() {
@@ -56,6 +58,20 @@ public final class CrewLive {
     /** The live look of a crew member, or null (then crew.json's look counts). */
     public static int[] look(String uuid) {
         return LIVE.get(uuid);
+    }
+
+    /** Deletes your look on Light's server (your cosmetics are switched off here too). */
+    public static void deleteMine() {
+        TikiConfig c = cfg();
+        if (c != null) {
+            c.cosWings = -1;
+            c.cosAura = -1;
+            c.cosGlint = false;
+            c.save();
+        }
+        deleting = true;
+        announce = true;
+        pushAt = System.currentTimeMillis();
     }
 
     /** Another Light user's cosmetics, or null. */
@@ -149,7 +165,9 @@ public final class CrewLive {
         if (c == null) return;
         com.skymaxx.tiki.light.cosmetic.Look look = com.skymaxx.tiki.light.cosmetic.Look.local();
         String meKey = Crew.key(mc.getUser().getProfileId());
-        if (!Crew.isLocalCrew() && !look.any() && !COS.containsKey(meKey)) return; // nothing to share
+        boolean del = deleting;
+        deleting = false;
+        if (!del && !Crew.isLocalCrew() && !look.any() && !COS.containsKey(meKey)) return; // nothing to share
         User user = mc.getUser();
         int line = c.crewLine;
         int bobber = c.crewBobber;
@@ -174,6 +192,7 @@ public final class CrewLive {
                 body.addProperty("line", line);
                 body.addProperty("bobber", bobber);
                 body.add("c", look.toJson());
+                if (del) body.addProperty("delete", true);
                 String payload = body.toString();
                 java.util.Base64.Encoder b64 = java.util.Base64.getEncoder();
                 JsonObject env = new JsonObject();
@@ -198,7 +217,11 @@ public final class CrewLive {
                     if (Crew.isLocalCrew()) LIVE.put(me, new int[]{line, bobber});
                     if (look.any()) COS.put(me, look);
                     else COS.remove(me);
-                    if (say) TikiGambleClient.chat("§d[Light] §7Your look is live for other Light users.");
+                    if (del) {
+                        LIVE.remove(me);
+                        COS.remove(me);
+                        TikiGambleClient.chat("§d[Light] §7Your look was deleted from Light's server.");
+                    } else if (say) TikiGambleClient.chat("§d[Light] §7Your look is live for other Light users.");
                 } else if (say || !warned) {
                     warned = true;
                     TikiGambleClient.chat("§c[Light] Your look couldn't be shared (" + res.statusCode() + " " + res.body().trim() + "). It shows for you anyway.");
@@ -217,21 +240,45 @@ public final class CrewLive {
         th.start();
     }
 
-    /** Your private look token (config/light/look_token.txt), made once. Only ever sent to Light's server. */
+    /**
+     * Where the look token lives: once per PC in your user folder, so every launcher (Modrinth, NoRisk, Prism,
+     * CurseForge, the normal launcher), every instance and every Minecraft version finds the same one.
+     * Windows: %APPDATA%\\.light, Mac: ~/Library/Application Support/Light, Linux: ~/.light
+     */
+    private static java.nio.file.Path tokenFile() {
+        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        String home = System.getProperty("user.home", ".");
+        String appdata = System.getenv("APPDATA");
+        if (os.contains("win") && appdata != null && !appdata.isBlank()) return java.nio.file.Path.of(appdata, ".light", "look_token.txt");
+        if (os.contains("mac")) return java.nio.file.Path.of(home, "Library", "Application Support", "Light", "look_token.txt");
+        return java.nio.file.Path.of(home, ".light", "look_token.txt");
+    }
+
+    /** Your private look token, made once per PC. Only ever sent to Light's server. */
     private static String token() {
         try {
-            java.nio.file.Path f = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve(LightFiles.FOLDER).resolve("look_token.txt");
+            java.nio.file.Path f = tokenFile();
             if (java.nio.file.Files.isRegularFile(f)) {
                 String t = java.nio.file.Files.readString(f).trim();
                 if (t.matches("[0-9a-f]{64}")) return t;
             }
-            byte[] r = new byte[32];
-            new java.security.SecureRandom().nextBytes(r);
-            StringBuilder b = new StringBuilder();
-            for (byte x : r) b.append(String.format("%02x", x));
+            String t = null;
+            // a token from an older Light (in this instance's config) moves to the central place
+            java.nio.file.Path old = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve(LightFiles.FOLDER).resolve("look_token.txt");
+            if (java.nio.file.Files.isRegularFile(old)) {
+                String o = java.nio.file.Files.readString(old).trim();
+                if (o.matches("[0-9a-f]{64}")) t = o;
+            }
+            if (t == null) {
+                byte[] r = new byte[32];
+                new java.security.SecureRandom().nextBytes(r);
+                StringBuilder b = new StringBuilder();
+                for (byte x : r) b.append(String.format("%02x", x));
+                t = b.toString();
+            }
             java.nio.file.Files.createDirectories(f.getParent());
-            java.nio.file.Files.writeString(f, b.toString());
-            return b.toString();
+            java.nio.file.Files.writeString(f, t);
+            return t;
         } catch (Throwable t) {
             return "";
         }

@@ -92,6 +92,18 @@ All small, all movable, all on/off.
 
 ---
 
+## 🔒 Privacy
+
+Only if you **use cosmetics** (or are in the Light Crew), Light's own server (`light-crew.grundsteuer.workers.dev`, Cloudflare) stores:
+
+- your Minecraft **UUID**
+- the **cosmetics you picked** and when you last changed them
+- a one-way **fingerprint** of your private Light token (the token itself stays on your PC: Windows `%APPDATA%\.light`, Mac `~/Library/Application Support/Light`, Linux `~/.light`)
+
+Nothing else – no IP log, no chat, no stats. Entries without a change for **90 days** are deleted automatically, and **"Delete my look"** in the Cosmetics window deletes yours at once. Switch "Others' cosmetics" off to stop loading other players' looks. Your Minecraft login never leaves your PC.
+
+---
+
 ## ⌨️ Commands
 
 | Command | What it does |
@@ -135,7 +147,7 @@ Light is **client-side only**. It does **not** send packets, automate anything, 
 | Drop prices | SkyCofl (item id only) | once per drop | Settings |
 | Sack value | Hypixel bazaar API (no key) | every 5–15 min | Bazaar |
 | Light Crew looks | [crew.json](https://github.com/Zeitlose12/light/blob/main/crew.json) on GitHub | every 5 min | Cosmetics |
-| Live looks & cosmetics | Light's own server `light-crew.grundsteuer.workers.dev` (Cloudflare, free) – reads the looks and cosmetics of Light users; you send only your own pick (when you change it), checked with your Minecraft profile key (the one Minecraft uses for chat) or, if chat keys are off, with a private token in config/light/look_token.txt – your login never leaves your PC | every 5 min, every 30 s with someone with a look in your lobby | Cosmetics |
+| Live looks & cosmetics | Light's own server `light-crew.grundsteuer.workers.dev` (Cloudflare, free) – reads the looks and cosmetics of Light users; you send only your own pick (when you change it), checked with your Minecraft profile key (the one Minecraft uses for chat) or, if chat keys are off, with a private token stored once per PC (Windows: %APPDATA%\.light) – your login never leaves your PC | every 5 min, every 30 s with someone with a look in your lobby | Cosmetics |
 | Your SkyBlock fishing data | Light's own server `light-crew.grundsteuer.workers.dev`, which asks the Hypixel API with Light's key (the key is never in the mod) – sea creature kills, fishing xp, sacks, active pet of **your own** profile | every 10 min while you play | Trackers (being prepared) |
 | Marina badge | Hypixel election API (no key) | every 30 min | HUDs |
 
