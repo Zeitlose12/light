@@ -49,6 +49,12 @@ public final class LightInit implements ClientModInitializer {
             .then(ClientCommands.literal("journal").executes(c -> LightInit.openJournal()))
             .then(ClientCommands.literal("edit").executes(c -> LightInit.openHudEditor()))
             .then(ClientCommands.literal("api").executes(c -> ApiProfile.chat()))
+            .then(ClientCommands.literal("testcosmetic")
+                .executes(c -> com.skymaxx.tiki.light.cosmetic.TestCosmetics.command("", ""))
+                .then(ClientCommands.argument("what", com.mojang.brigadier.arguments.StringArgumentType.word())
+                    .executes(c -> com.skymaxx.tiki.light.cosmetic.TestCosmetics.command(com.mojang.brigadier.arguments.StringArgumentType.getString(c, "what"), ""))
+                    .then(ClientCommands.argument("variant", com.mojang.brigadier.arguments.StringArgumentType.word())
+                        .executes(c -> com.skymaxx.tiki.light.cosmetic.TestCosmetics.command(com.mojang.brigadier.arguments.StringArgumentType.getString(c, "what"), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "variant"))))))
             .then(ClientCommands.literal("huds").executes(c -> LightInit.openHudEditor()))
             .then(ClientCommands.literal("testtheme").then(ClientCommands.argument("theme", StringArgumentType.word()).suggests((c, b) -> {
                 for (Theme t : Theme.values()) b.suggest(t.name().toLowerCase(Locale.ROOT));
@@ -111,6 +117,11 @@ public final class LightInit implements ClientModInitializer {
                 return LightInit.testAnim(StringArgumentType.getString(c, "creature"), true);
             }))))));
         DyeTracker.load();
+        net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
+            if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
+                helper.register(new com.skymaxx.tiki.light.cosmetic.CosmeticLayer(avatar));
+            }
+        });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("light", "dye_hud"), DyeHud::render);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("light", "lava_scene"), LavaScene::render);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("light", "achievement_popup"), AchievementPopup::render);
@@ -130,6 +141,7 @@ public final class LightInit implements ClientModInitializer {
             Bestiary.tick(client);
             Calc.tick(client);
             ApiProfile.tick(client);
+            com.skymaxx.tiki.light.cosmetic.TestCosmetics.tick(client);
             if (openRequested) {
                 openRequested = false;
                 client.gui.setScreen(SkyMaxxScreen.create());
