@@ -31,6 +31,7 @@ import net.minecraft.world.entity.Entity;
 public final class DyeKills {
     private static final Map<String, String> CATCH = new HashMap<String, String>();
     private static final Pattern LEVEL = Pattern.compile("Lv\\s*(\\d+)");
+    private static final Pattern COLOR = Pattern.compile("\u00a7.");
     private static final Pattern NUMBER = Pattern.compile("^\\s*([0-9][0-9.,]*)([kKmMbB]?)");
     private static final double KILL_RADIUS_SQ = 20.0 * 20.0;
     private static final int SOUND_WINDOW = 3;
@@ -164,7 +165,9 @@ public final class DyeKills {
     }
 
     private static String strip(String s) {
-        return s == null ? "" : s.replaceAll("\u00a7.", "");
+        if (s == null) return "";
+        // most names have no colour codes left: skip the regex then
+        return s.indexOf('\u00a7') < 0 ? s : COLOR.matcher(s).replaceAll("");
     }
 
     private static boolean debug() {
@@ -285,10 +288,11 @@ public final class DyeKills {
         for (Entity e : mc.level.entitiesForRendering()) {
             if (!e.hasCustomName() || e.getCustomName() == null) continue;
             Tracked t = TRACKED.get(e.getId());
+            // far away and not tracked: skip before reading the name (cheapest check first)
+            if (t == null && e.distanceToSqr(mc.player) > KILL_RADIUS_SQ) continue;
             String text = strip(e.getCustomName().getString());
             if (t == null) {
                 if (!text.contains("Lv")) continue;
-                if (e.distanceToSqr(mc.player) > KILL_RADIUS_SQ) continue;
                 String creature = DyeOdds.creatureIn(text);
                 if (creature == null) continue;
                 double hp = DyeKills.health(text, creature);

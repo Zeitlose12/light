@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * Light: base drop chance of each fishing dye per sea creature (before Magic Find / Vincent).
@@ -81,6 +82,30 @@ public final class DyeOdds {
         }
     }
 
+    // Precompiled once: these run for every creature nametag near you, many times a second
+    private static final Pattern COLOR = Pattern.compile("§.");
+    private static final Pattern TRAILING_LEVEL = Pattern.compile("\\s+([0-9]+|[IVXLC]+)$");
+    private static final Pattern NOT_A_NAME = Pattern.compile("[^A-Za-z' ]");
+    private static final Pattern SPACES = Pattern.compile("\\s+");
+    /** Known names, their lower-case form and " name " for the word search; built once (the lists never change). */
+    private static volatile List<String> namesCache;
+    private static String[] lowerCache;
+    private static String[] paddedCache;
+
+    private static void buildCache() {
+        if (namesCache != null) return;
+        List<String> all = names();
+        String[] lower = new String[all.size()];
+        String[] padded = new String[all.size()];
+        for (int i = 0; i < all.size(); i++) {
+            lower[i] = all.get(i).toLowerCase(Locale.ROOT);
+            padded[i] = " " + lower[i] + " ";
+        }
+        lowerCache = lower;
+        paddedCache = padded;
+        namesCache = all;
+    }
+
     private static List<String> names() {
         ArrayList<String> all = new ArrayList<String>(RARITY.keySet());
         all.addAll(ALIASES.keySet());
@@ -96,12 +121,14 @@ public final class DyeOdds {
         if (rawName == null) {
             return null;
         }
-        String name = rawName.replaceAll("§.", "").trim();
-        name = name.replaceAll("\\s+([0-9]+|[IVXLC]+)$", "").trim();
+        String name = COLOR.matcher(rawName).replaceAll("").trim();
+        name = TRAILING_LEVEL.matcher(name).replaceAll("").trim();
         String lower = name.toLowerCase(Locale.ROOT);
         String best = null;
-        for (String known : names()) {
-            String k = known.toLowerCase(Locale.ROOT);
+        buildCache();
+        for (int i = 0; i < namesCache.size(); i++) {
+            String known = namesCache.get(i);
+            String k = lowerCache[i];
             if (k.equals(lower)) {
                 return canon(known);
             }
@@ -117,10 +144,12 @@ public final class DyeOdds {
         if (text == null) {
             return null;
         }
-        String t = " " + text.replaceAll("§.", "").replaceAll("[^A-Za-z' ]", " ").replaceAll("\\s+", " ").trim().toLowerCase(Locale.ROOT) + " ";
+        String t = " " + SPACES.matcher(NOT_A_NAME.matcher(COLOR.matcher(text).replaceAll("")).replaceAll(" ")).replaceAll(" ").trim().toLowerCase(Locale.ROOT) + " ";
         String best = null;
-        for (String known : names()) {
-            if (t.contains(" " + known.toLowerCase(Locale.ROOT) + " ") && (best == null || known.length() > best.length())) {
+        buildCache();
+        for (int i = 0; i < namesCache.size(); i++) {
+            String known = namesCache.get(i);
+            if (t.contains(paddedCache[i]) && (best == null || known.length() > best.length())) {
                 best = known;
             }
         }
