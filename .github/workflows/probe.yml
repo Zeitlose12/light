@@ -1,0 +1,27 @@
+name: Probe 26.3
+on:
+  push:
+    branches: ['mc-26.3']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: '9.8.2' }
+      - run: gradle compileJava --no-daemon || true
+      - name: javap
+        run: |
+          J=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged*.jar" -o -name "minecraft-client*.jar" | grep 26.3 | grep -v sources | head -3 | tr '\n' ':')
+          echo "jars: $J" > probe.txt
+          for c in net.minecraft.client.player.FirstPersonHandsAndItems com.mojang.blaze3d.vertex.PoseStack net.minecraft.client.renderer.rendertype.RenderTypes net.minecraft.util.Util com.mojang.blaze3d.Blaze3D net.minecraft.client.renderer.entity.state.ArmedEntityRenderState net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket com.mojang.blaze3d.systems.RenderSystem com.mojang.renderpearl.api.device.GpuDevice com.mojang.blaze3d.pipeline.RenderTarget net.minecraft.client.gui.render.TextureSetup net.minecraft.client.renderer.texture.AbstractTexture com.mojang.renderpearl.api.textures.GpuTexture; do
+            echo "=== $c" >> probe.txt; javap -cp "$J" -p "$c" >> probe.txt 2>&1 || true
+          done
+          javap -c -p -cp "$J" net.minecraft.client.multiplayer.ClientPacketListener | grep -A12 "handleParticleEvent(" | head -20 >> probe.txt
+          jar tf $(echo $J | cut -d: -f1) | grep -i "renderpearl/api/[A-Za-z]*\.class\|SamplerCache\|attack" | head -40 >> probe.txt
+          git config user.name Grundsteuer; git config user.email Zeitlose12@users.noreply.github.com
+          git checkout --orphan probe-26.3; git rm -rq --cached .; git add probe.txt; git commit -qm probe; git push -f origin probe-26.3
