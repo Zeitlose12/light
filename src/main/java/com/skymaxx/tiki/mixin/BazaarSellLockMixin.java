@@ -47,7 +47,7 @@ public abstract class BazaarSellLockMixin {
     }
 
     // Layer 2: cancel the slot click (also covers number keys, drop key and shift clicks)
-    @Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V", at = @At("HEAD"), cancellable = true, require = 0)
     private void light$lockSellSacks(Slot slot, int slotId, int button, ContainerInput type, CallbackInfo ci) {
         if (slot != null ? BazaarLock.blocks((Screen)(Object)this, slot) : false) {
             ci.cancel();
