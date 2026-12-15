@@ -1,0 +1,26 @@
+name: Probe 26.3
+on:
+  push:
+    branches: ['mc-26.3']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: '9.8.2' }
+      - run: gradle compileJava --no-daemon || true
+      - name: javap
+        run: |
+          J=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged.jar" | grep 26.3 | head -1)
+          : > probe.txt
+          for c in net.minecraft.client.multiplayer.MultiPlayerGameMode net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.minecraft.client.renderer.entity.EntityRenderer net.minecraft.client.renderer.entity.FishingHookRenderer net.minecraft.client.renderer.entity.state.FishingHookRenderState net.minecraft.client.renderer.GameRenderer net.minecraft.client.gui.Hud net.minecraft.client.gui.render.state.GuiRenderState net.minecraft.client.gui.Gui net.minecraft.client.gui.render.state.GuiTextRenderState net.minecraft.client.multiplayer.ClientPacketListener net.minecraft.client.sounds.SoundEngine net.minecraft.client.gui.screens.Screen; do echo "=== $c" >> probe.txt; javap -cp "$J" -p $c 2>&1 | grep -v lambda >> probe.txt || true; done
+          javap -c -p -cp "$J" net.minecraft.client.renderer.GameRenderer | grep -n "GuiRenderer.render:()V" >> probe.txt
+          javap -c -p -cp "$J" net.minecraft.client.multiplayer.ClientPacketListener | grep -B1 -A8 "void handleSystemChat\|void handleSoundEvent" | grep "ensureRunningOnSameThread\|void handle" >> probe.txt
+          javap -c -p -cp "$J" net.minecraft.client.renderer.entity.FishingHookRenderer | grep "setColor\|setLineWidth\|setLight\|void stringVertex\|void vertex" >> probe.txt
+          git config user.name Grundsteuer; git config user.email Zeitlose12@users.noreply.github.com
+          git checkout --orphan probe-26.3; git rm -rq --cached .; git add probe.txt; git commit -qm probe; git push -f origin probe-26.3
