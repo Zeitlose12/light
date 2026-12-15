@@ -1,0 +1,27 @@
+name: Probe 26.3
+on:
+  push:
+    branches: ['mc-26.3']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: '9.8.2' }
+      - run: gradle compileJava --no-daemon || true
+      - name: javap
+        run: |
+          J=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged.jar" | grep 26.3 | head -1)
+          : > probe.txt
+          echo "=== InputConstants" >> probe.txt; javap -constants -cp "$J" com.mojang.blaze3d.platform.InputConstants | grep -E "KEY_|MOUSE|static.*(isKeyDown|getKey)" >> probe.txt
+          for c in net.minecraft.client.gui.components.events.GuiEventListener net.minecraft.client.gui.components.events.ContainerEventHandler net.minecraft.client.gui.components.events.AbstractContainerEventHandler net.minecraft.client.input.KeyEvent net.minecraft.client.input.CharacterEvent net.minecraft.client.input.MouseButtonEvent net.minecraft.client.input.InputWithModifiers net.minecraft.client.gui.components.EditBox net.minecraft.client.KeyboardHandler; do echo "=== $c" >> probe.txt; javap -p -cp "$J" $c | grep -v lambda >> probe.txt; done
+          echo "=== textinput classes" >> probe.txt; unzip -l "$J" | grep -iE "textinput|TextInput|ime" | grep -i class >> probe.txt
+          echo "=== EditBox calls" >> probe.txt; javap -c -p -cp "$J" net.minecraft.client.gui.components.EditBox | grep -E "^  [a-z].*\(|TextInput|textInput|startText|stopText|Ime|ime\(" | grep -B1 -iE "textinput|ime" >> probe.txt
+          echo "=== who calls charTyped" >> probe.txt; javap -c -p -cp "$J" net.minecraft.client.KeyboardHandler | grep -E "^  [a-z].*\(|charTyped|keyPressed" | grep -B1 "charTyped\|keyPressed:" >> probe.txt
+          git config user.name Grundsteuer; git config user.email Zeitlose12@users.noreply.github.com
+          git checkout --orphan probe-26.3; git rm -rq --cached .; git add probe.txt; git commit -qm probe; git push -f origin probe-26.3
