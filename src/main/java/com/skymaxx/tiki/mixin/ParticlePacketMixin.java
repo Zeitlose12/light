@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ParticlePacketMixin {
     @Inject(method={"handleParticleEvent"}, at={@At(value="INVOKE", target="Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V", shift=At.Shift.AFTER)}, require=0)
     private void skymaxx$hotspotRing(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
-        HotspotText.onParticle(packet.getX(), packet.getY(), packet.getZ());
+        HotspotText.onParticle(packet.x(), packet.y(), packet.z());
     }
 }
 

@@ -155,7 +155,7 @@ public final class MobView {
                 }
             }
             if (attack > 0 && st instanceof net.minecraft.client.renderer.entity.state.ArmedEntityRenderState as) {
-                as.attackTime = Math.min(1f, attack);
+                as.swingAnimation = Math.min(1f, attack);
             }
             org.joml.Vector3f tr = new org.joml.Vector3f(0.0f, st.boundingBoxHeight / 2.0f + 0.0625f, 0.0f);
             org.joml.Quaternionf tilt = new org.joml.Quaternionf().rotateX((float) Math.toRadians(bodyPitch));

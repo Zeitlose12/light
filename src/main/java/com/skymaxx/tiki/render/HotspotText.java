@@ -229,7 +229,7 @@ public final class HotspotText {
             float scale = Math.min(0.08f, (float)(spot.radius * (double)0.85f) / halfDiagonal);
             pose.pushPose();
             pose.translate(dx, dy, dz);
-            pose.mulPose((Quaternionfc)turn);
+            pose.rotate((Quaternionfc)turn);
             pose.scale(scale, -scale, scale);
             float y = -height / 2.0f;
             for (FormattedCharSequence text : lines) {

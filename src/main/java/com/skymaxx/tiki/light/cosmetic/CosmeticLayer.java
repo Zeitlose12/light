@@ -47,7 +47,7 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
         if (look == null || !look.any()) return;
         try {
             if (look.glint) {
-                out.submitModel(this.getParentModel(), s, pose, RenderTypes.entityGlint(), light, OverlayTexture.NO_OVERLAY, s.outlineColor, null);
+                out.submitModel(this.getParentModel(), s, pose, RenderTypes.armorCutoutNoCullGlint(s.skin.body().texturePath()), light, OverlayTexture.NO_OVERLAY, s.outlineColor, null);
             }
             if (look.wings >= 0 && !s.isFallFlying) wings(pose, out, light, s, look);
             if (look.aura >= 0) aura(pose, out, light, s, look);
@@ -76,9 +76,9 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
             pose.pushPose();
             this.getParentModel().body.translateAndRotate(pose);
             pose.translate(side * 1.0f / 16f, 1.5f / 16f, 2.4f / 16f);
-            pose.mulPose(com.mojang.math.Axis.YP.rotation(-side * (0.95f + flap)));   // swept well back
-            pose.mulPose(com.mojang.math.Axis.ZP.rotation(side * (-0.45f - flap * 0.4f))); // tips up
-            pose.mulPose(com.mojang.math.Axis.XP.rotation(0.20f));
+            pose.rotate(com.mojang.math.Axis.YP.rotation(-side * (0.95f + flap)));   // swept well back
+            pose.rotate(com.mojang.math.Axis.ZP.rotation(side * (-0.45f - flap * 0.4f))); // tips up
+            pose.rotate(com.mojang.math.Axis.XP.rotation(0.20f));
             pose.scale(0.58f * look.wingSize, 0.58f * look.wingSize, 0.58f * look.wingSize);
             out.submitCustomGeometry(pose, RenderTypes.entityCutout(WINGS), (p, vc) -> {
                 for (float[] f : feathers) {
