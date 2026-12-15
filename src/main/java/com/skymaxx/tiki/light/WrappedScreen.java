@@ -427,7 +427,7 @@ public final class WrappedScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
-        if (event.button() != 0 || shotFrames >= 0) return super.mouseClicked(event, doubled);
+        if (event.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT || shotFrames >= 0) return super.mouseClicked(event, doubled);
         double mx = event.x(), my = event.y();
         float k = k();
         float cx = this.width / 2f;

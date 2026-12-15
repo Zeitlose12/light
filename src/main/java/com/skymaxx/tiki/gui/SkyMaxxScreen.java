@@ -1893,7 +1893,7 @@ extends Screen {
         if (this.calcListShown()) {
             int[] lb = this.calcListBox();
             if (mouseX >= lb[0] && mouseX < lb[2] && mouseY >= lb[1] && mouseY < lb[3]) {
-                if (event.button() == 0) this.calcListClick(mouseX, mouseY);
+                if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) this.calcListClick(mouseX, mouseY);
                 return true;
             }
             int ddTop = this.viewTop + this.calcDdY - this.scroll;
@@ -1903,10 +1903,10 @@ extends Screen {
                 return true;
             }
         }
-        if (event.button() == 0 && this.calcChipClick(mouseX, mouseY)) {
+        if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && this.calcChipClick(mouseX, mouseY)) {
             return true;
         }
-        if (event.button() == 0 && this.overScrollbar(mouseX, mouseY)) {
+        if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && this.overScrollbar(mouseX, mouseY)) {
             int top = this.thumbTop();
             int thumb = this.thumbHeight();
             this.draggingScrollbar = true;
@@ -1918,7 +1918,7 @@ extends Screen {
             }
             return true;
         }
-        if (event.button() == 0 && activeTab == Tab.COSMETICS && query.isBlank() && this.clickCosmetics(mouseX, mouseY)) {
+        if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && activeTab == Tab.COSMETICS && query.isBlank() && this.clickCosmetics(mouseX, mouseY)) {
             return true;
         }
         if ((index = this.tabAt(mouseX, mouseY)) >= 0) {

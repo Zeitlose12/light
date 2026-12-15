@@ -67,12 +67,12 @@ public final class HudMover extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
         double mx = event.x(), my = event.y();
-        if (event.button() == 1) {
+        if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT) {
             this.spot.set(-1f, -1f, 1f);
             save();
             return true;
         }
-        if (event.button() == 0 && mx >= this.bx() && mx <= this.bx() + this.bw() && my >= this.by() && my <= this.by() + this.bh()) {
+        if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && mx >= this.bx() && mx <= this.bx() + this.bw() && my >= this.by() && my <= this.by() + this.bh()) {
             this.dragging = true;
             this.grabX = mx - this.bx();
             this.grabY = my - this.by();
