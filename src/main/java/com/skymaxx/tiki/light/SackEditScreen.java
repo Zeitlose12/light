@@ -57,14 +57,14 @@ public final class SackEditScreen extends Screen {
         double mx = event.x();
         double my = event.y();
         boolean inside = mx >= this.boxX() && mx <= this.boxX() + this.boxW() && my >= this.boxY() && my <= this.boxY() + this.boxH();
-        if (event.button() == 1) {
+        if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT) {
             this.cfg().sackHudX = -1f;
             this.cfg().sackHudY = -1f;
             this.cfg().sackHudScale = 1.0f;
             this.cfg().save();
             return true;
         }
-        if (event.button() == 0 && inside) {
+        if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && inside) {
             this.dragging = true;
             this.grabX = mx - this.boxX();
             this.grabY = my - this.boxY();

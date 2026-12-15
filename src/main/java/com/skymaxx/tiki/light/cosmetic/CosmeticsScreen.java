@@ -338,7 +338,7 @@ public final class CosmeticsScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent e, boolean doubled) {
         double mx = e.x(), my = e.y();
-        if (e.button() != 0) return super.mouseClicked(e, doubled);
+        if (e.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(e, doubled);
         for (int i = 0; i < SLOTS.length; i++) {
             int sy = this.y0 + 28 + i * 22;
             if (mx >= this.x0 + 6 && mx < this.colL - 6 && my >= sy && my < sy + 18) {

@@ -175,12 +175,12 @@ public final class HudEditor extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
         Item it = this.at(event.x(), event.y());
-        if (it != null && event.button() == 1) {
+        if (it != null && event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT) {
             it.reset();
             save();
             return true;
         }
-        if (it != null && event.button() == 0) {
+        if (it != null && event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
             this.dragging = it;
             this.grabX = event.x() - it.x(this.width);
             this.grabY = event.y() - it.y(this.height);

@@ -53,7 +53,7 @@ public final class DyeHudEditScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
         double mx = event.x();
         double my = event.y();
-        if (event.button() == 0 && mx >= this.hudX() && mx <= this.hudX() + this.hudW() && my >= this.hudY() && my <= this.hudY() + this.hudH()) {
+        if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && mx >= this.hudX() && mx <= this.hudX() + this.hudW() && my >= this.hudY() && my <= this.hudY() + this.hudH()) {
             this.dragging = true;
             this.grabX = mx - this.hudX();
             this.grabY = my - this.hudY();

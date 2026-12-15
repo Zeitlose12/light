@@ -561,7 +561,7 @@ public final class JournalScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
-        if (event.button() == 0) {
+        if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
             turn(event.x() < this.width / 2.0 ? -1 : 1);
             return true;
         }
