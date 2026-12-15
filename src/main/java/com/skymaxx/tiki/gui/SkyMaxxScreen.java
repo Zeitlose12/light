@@ -1863,7 +1863,7 @@ extends Screen {
 
     @Override
     public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
-        if (event.key() == 256 && this.calcListShown()) {
+        if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE && this.calcListShown()) {
             calcOpen = false;
             return true;
         }

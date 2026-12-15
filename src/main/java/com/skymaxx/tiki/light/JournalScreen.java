@@ -542,11 +542,11 @@ public final class JournalScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == 262) {
+        if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT) {
             turn(1);
             return true;
         }
-        if (event.key() == 263) {
+        if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_LEFT) {
             turn(-1);
             return true;
         }
