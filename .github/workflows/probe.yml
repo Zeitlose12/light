@@ -15,6 +15,7 @@ jobs:
         with: { gradle-version: '9.8.2' }
       - run: gradle compileJava --no-daemon || true
       - name: javap
+        shell: bash {0}
         run: |
           J=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged.jar" | grep 26.3 | head -1)
           : > probe.txt
