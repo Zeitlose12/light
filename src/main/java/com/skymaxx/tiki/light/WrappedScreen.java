@@ -408,11 +408,11 @@ public final class WrappedScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == 262 || event.key() == 32) {
+        if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT || event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_SPACE) {
             go(page + 1);
             return true;
         }
-        if (event.key() == 263) {
+        if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_LEFT) {
             go(page - 1);
             return true;
         }
