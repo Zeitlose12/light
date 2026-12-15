@@ -47,7 +47,7 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
         if (look == null || !look.any()) return;
         try {
             if (look.glint) {
-                out.submitModel(this.getParentModel(), s, pose, RenderTypes.armorCutoutNoCullGlint(s.skin.body().texturePath()), light, OverlayTexture.NO_OVERLAY, s.outlineColor, null);
+                out.submitModel(this.getParentModel(), s, pose, RenderTypes.armorCutoutNoCullGlint(s.skin.body().texturePath()), light, OverlayTexture.NO_OVERLAY, -1, null, s.outlineColor);
             }
             if (look.wings >= 0 && !s.isFallFlying) wings(pose, out, light, s, look);
             if (look.aura >= 0) aura(pose, out, light, s, look);

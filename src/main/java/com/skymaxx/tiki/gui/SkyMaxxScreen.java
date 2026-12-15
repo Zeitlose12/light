@@ -1510,7 +1510,7 @@ extends Screen {
             try {
                 java.io.File file = com.skymaxx.tiki.light.StatCard.save();
                 TikiGambleClient.chat("\u00a7d[Light] \u00a7fStat card saved: \u00a77screenshots/" + file.getName());
-                net.minecraft.util.Util.openPath(file.toPath());
+                com.mojang.blaze3d.Blaze3D.openPath(file.toPath());
             } catch (Throwable e) {
                 TikiGambleClient.LOGGER.warn("[Light] stat card failed", e);
                 TikiGambleClient.chat("\u00a7c[Light] Could not save the stat card: " + e.getMessage());
