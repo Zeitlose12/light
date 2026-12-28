@@ -48,7 +48,6 @@ public final class LightInit implements ClientModInitializer {
                 .then(ClientCommands.literal("clear").executes(c -> LightInit.testClear())))
             .then(ClientCommands.literal("journal").executes(c -> LightInit.openJournal()))
             .then(ClientCommands.literal("edit").executes(c -> LightInit.openHudEditor()))
-            .then(ClientCommands.literal("api").executes(c -> ApiProfile.chat()))
             .then(ClientCommands.literal("cosmetics").executes(c -> LightInit.openCosmetics()))
             .then(ClientCommands.literal("wrapped").executes(c -> LightInit.openWrapped()))
             .then(ClientCommands.literal("huds").executes(c -> LightInit.openHudEditor()))
@@ -136,7 +135,6 @@ public final class LightInit implements ClientModInitializer {
             FishStats.tick(client);
             Bestiary.tick(client);
             Calc.tick(client);
-            ApiProfile.tick(client);
             Wrapped.tick(client);
             com.skymaxx.tiki.light.cosmetic.Trail.tick(client);
             if (openRequested) {

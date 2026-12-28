@@ -34,7 +34,7 @@ public final class CrewLive {
     private static final long FAST_MS = 30L * 1000L;
     /** uuid (no dashes) -> {line, bobber} */
     private static final Map<String, int[]> LIVE = new ConcurrentHashMap<>();
-    /** uuid -> cosmetics (wings, aura, glint) of every Light user who set some */
+    /** uuid -> cosmetics (aura, glint) of every Light user who set some */
     private static final Map<String, com.skymaxx.tiki.light.cosmetic.Look> COS = new ConcurrentHashMap<>();
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     private static volatile long fetchedAt;
@@ -66,7 +66,6 @@ public final class CrewLive {
     public static void deleteMine() {
         TikiConfig c = cfg();
         if (c != null) {
-            c.cosWings = -1;
             c.cosAura = -1;
             c.cosGlint = false;
             c.save();
