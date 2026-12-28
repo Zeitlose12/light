@@ -14,12 +14,11 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 
 /**
- * Light: draws the cosmetics on players - feathered wings (a real model, like the elytra), the glint skin
+ * Light: draws the cosmetics on players - the glint skin
  * (Minecraft's own enchantment glint over the player) and the aura (petals spiralling from the feet up to the head
  * around you) - yours, and those of other Light users near you (from Light's server).
  */
 public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
-    private static final Identifier WINGS = Identifier.fromNamespaceAndPath("light", "textures/entity/cosmetic/wings.png");
     private static boolean warned;
 
     public CosmeticLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
@@ -49,56 +48,12 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
             if (look.glint) {
                 out.submitModel(this.getParentModel(), s, pose, RenderTypes.entityGlint(), light, OverlayTexture.NO_OVERLAY, s.outlineColor, null);
             }
-            if (look.wings >= 0 && !s.isFallFlying) wings(pose, out, light, s, look);
             if (look.aura >= 0) aura(pose, out, light, s, look);
         } catch (Throwable t) {
             if (!warned) {
                 warned = true;
                 TikiGambleClient.LOGGER.warn("[Light] cosmetic layer failed", t);
             }
-        }
-    }
-
-    // ------------------------------------------------------------------ wings
-
-    /**
-     * Feathered wings, drawn the same way as the aura (textured quads): per side a wing bone behind the shoulder
-     * blades, swept back and lifted, flapping slowly; 21 pixel feathers in three rows hang from its arm.
-     */
-    private void wings(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState s, Look look) {
-        int variant = look.wings;
-        float moving = Math.min(1f, s.walkAnimationSpeed * 2.2f);
-        float flap = (float) Math.sin(s.ageInTicks * (0.10f + 0.10f * moving) * look.wingSpeed) * (0.10f + 0.22f * moving);
-        float v0 = Math.floorMod(variant, Look.WINGS.length) * 12f / 64f, v1 = v0 + 12f / 64f;
-        float[][] feathers = WingModel.FEATHERS;
-        for (int side = -1; side <= 1; side += 2) {
-            final int sd = side;
-            pose.pushPose();
-            this.getParentModel().body.translateAndRotate(pose);
-            pose.translate(side * 1.0f / 16f, 1.5f / 16f, 2.4f / 16f);
-            pose.mulPose(com.mojang.math.Axis.YP.rotation(-side * (0.95f + flap)));   // swept well back
-            pose.mulPose(com.mojang.math.Axis.ZP.rotation(side * (-0.45f - flap * 0.4f))); // tips up
-            pose.mulPose(com.mojang.math.Axis.XP.rotation(0.20f));
-            pose.scale(0.58f * look.wingSize, 0.58f * look.wingSize, 0.58f * look.wingSize);
-            out.submitCustomGeometry(pose, RenderTypes.entityCutout(WINGS), (p, vc) -> {
-                for (float[] f : feathers) {
-                    int row = (int) f[0];
-                    float at = f[1], fan = -sd * f[2], len = 12f * f[3];
-                    float px = sd * at * 15f, py = -at * 6f, pz = row * 0.18f;
-                    float c = (float) Math.cos(fan), sn = (float) Math.sin(fan);
-                    float u0 = row * 8f / 32f, u1 = (row * 8f + 4f) / 32f;
-                    // corners in feather space (x across, y along), rotated by the fan angle, in pixels
-                    float[][] q = {{-2f, 0f}, {2f, 0f}, {2f, len}, {-2f, len}};
-                    float[][] uv = {{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};
-                    for (int k = 0; k < 4; k++) {
-                        float x = q[k][0] * c - q[k][1] * sn + px;
-                        float y = q[k][0] * sn + q[k][1] * c + py;
-                        vc.addVertex(p, x / 16f, y / 16f, pz / 16f).setColor(-1).setUv(uv[k][0], uv[k][1])
-                            .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(p, 0f, 0f, 1f);
-                    }
-                }
-            });
-            pose.popPose();
         }
     }
 

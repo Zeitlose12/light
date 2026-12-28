@@ -23,13 +23,12 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Light: the Cosmetics window. Left: the slots (wings, aura, glint skin, line, bobber). Middle: you, live, with
+ * Light: the Cosmetics window. Left: the slots (aura, glint skin, line, bobber). Middle: you, live, with
  * your cosmetics - drag to turn. Right: the variants of the slot and its sliders. Everything is saved at once and
  * shared with other Light users through Light's server a few seconds later.
  */
 public final class CosmeticsScreen extends Screen {
-    private static final String[] SLOTS = {"Wings", "Aura", "Glint skin", "Line", "Bobber"};
-    private static final Identifier WINGS_TEX = Identifier.fromNamespaceAndPath("light", "textures/entity/cosmetic/wings.png");
+    private static final String[] SLOTS = {"Aura", "Glint skin", "Line", "Bobber"};
     private static final String[] AURA_ICON = {"cherry_0", "pale_oak_0", "flame", "soul_fire_flame", "glow"};
     private static final int TILE = 30;
     private static final int GAP = 5;
@@ -78,20 +77,18 @@ public final class CosmeticsScreen extends Screen {
 
     private static int count(int s) {
         return switch (s) {
-            case 0 -> Look.WINGS.length + 1;
-            case 1 -> Look.AURAS.length + 1;
-            case 2 -> 2;
-            case 3 -> Crew.LINES.length;
+            case 0 -> Look.AURAS.length + 1;
+            case 1 -> 2;
+            case 2 -> Crew.LINES.length;
             default -> Crew.BOBBERS.length;
         };
     }
 
     private static String name(int s, int i) {
         return switch (s) {
-            case 0 -> i == 0 ? "None" : Look.WINGS[i - 1];
-            case 1 -> i == 0 ? "None" : Look.AURAS[i - 1];
-            case 2 -> i == 0 ? "Off" : "Purple glint";
-            case 3 -> Crew.LINES[i];
+            case 0 -> i == 0 ? "None" : Look.AURAS[i - 1];
+            case 1 -> i == 0 ? "Off" : "Purple glint";
+            case 2 -> Crew.LINES[i];
             default -> Crew.BOBBERS[i];
         };
     }
@@ -100,26 +97,24 @@ public final class CosmeticsScreen extends Screen {
         TikiConfig c = cfg();
         if (c == null) return 0;
         return switch (s) {
-            case 0 -> c.cosWings + 1;
-            case 1 -> c.cosAura + 1;
-            case 2 -> c.cosGlint ? 1 : 0;
-            case 3 -> c.crewLine;
+            case 0 -> c.cosAura + 1;
+            case 1 -> c.cosGlint ? 1 : 0;
+            case 2 -> c.crewLine;
             default -> c.crewBobber;
         };
     }
 
     private static boolean locked(int s, int i) {
-        return (s == 3 || s == 4) && i > 0 && !Crew.isLocalCrew();
+        return (s == 2 || s == 3) && i > 0 && !Crew.isLocalCrew();
     }
 
     private static void pick(int s, int i) {
         TikiConfig c = cfg();
         if (c == null) return;
         switch (s) {
-            case 0 -> c.cosWings = i - 1;
-            case 1 -> c.cosAura = i - 1;
-            case 2 -> c.cosGlint = i == 1;
-            case 3 -> c.crewLine = i;
+            case 0 -> c.cosAura = i - 1;
+            case 1 -> c.cosGlint = i == 1;
+            case 2 -> c.crewLine = i;
             default -> c.crewBobber = i;
         }
         changed();
@@ -130,9 +125,6 @@ public final class CosmeticsScreen extends Screen {
         List<Slider> out = new ArrayList<>();
         if (c == null) return out;
         if (s == 0) {
-            out.add(new Slider("Flap speed", 0.2f, 3f, 0.1f, () -> c.cosWingSpeed, v -> c.cosWingSpeed = v));
-            out.add(new Slider("Size", 0.6f, 1.4f, 0.05f, () -> c.cosWingSize, v -> c.cosWingSize = v));
-        } else if (s == 1) {
             out.add(new Slider("Amount", 4f, 40f, 1f, () -> (float) c.cosAuraAmount, v -> c.cosAuraAmount = Math.round(v)));
             out.add(new Slider("Speed", 0.2f, 5f, 0.1f, () -> c.cosAuraSpeed, v -> c.cosAuraSpeed = v));
         }
@@ -204,7 +196,7 @@ public final class CosmeticsScreen extends Screen {
         ry += ((n + perRow - 1) / perRow) * (TILE + GAP) + 2;
         ctx.text(this.font, Component.literal("§7" + (hoverName != null ? hoverName : name(slot, Math.min(sel, n - 1)))), rx, ry, -1);
         ry += 14;
-        if (slot >= 3 && !Crew.isLocalCrew()) {
+        if (slot >= 2 && !Crew.isLocalCrew()) {
             ctx.text(this.font, Component.literal("§8Lines and bobbers are for"), rx, ry, -1);
             ctx.text(this.font, Component.literal("§8the Light Crew (testers)."), rx, ry + 10, -1);
             ry += 24;
@@ -247,21 +239,12 @@ public final class CosmeticsScreen extends Screen {
     private void icon(GuiGraphicsExtractor ctx, int s, int i, int tx, int ty) {
         Matrix3x2fStack ps = ctx.pose();
         int cx = tx + TILE / 2, cy = ty + TILE / 2;
-        if ((s == 0 || s == 1) && i == 0 || s == 2 && i == 0) {
+        if ((s == 0 || s == 1) && i == 0) {
             ctx.centeredText(this.font, Component.literal("§8∅"), cx, cy - 4, -1);
             return;
         }
         switch (s) {
-            case 0 -> { // three feathers from the wing texture
-                for (int k = 0; k < 3; k++) {
-                    ps.pushMatrix();
-                    ps.translate(cx - 7 + k * 5, ty + 4);
-                    ps.scale(1.2f, 1.8f);
-                    ctx.blit(RenderPipelines.GUI_TEXTURED, WINGS_TEX, 0, 0, k * 8f, (i - 1) * 12f, 4, 12, 32, 64);
-                    ps.popMatrix();
-                }
-            }
-            case 1 -> {
+            case 0 -> {
                 Identifier tex = Identifier.withDefaultNamespace("textures/particle/" + AURA_ICON[i - 1] + ".png");
                 ps.pushMatrix();
                 ps.translate(cx - 8, cy - 8);
@@ -269,14 +252,14 @@ public final class CosmeticsScreen extends Screen {
                 ctx.blit(RenderPipelines.GUI_TEXTURED, tex, 0, 0, 0f, 0f, 8, 8, 8, 8);
                 ps.popMatrix();
             }
-            case 2 -> {
+            case 1 -> {
                 long t = System.currentTimeMillis();
                 for (int k = 0; k < 4; k++) {
                     int a = (int) (90 + 80 * Math.sin(t / 300.0 + k));
                     ctx.fill(tx + 6 + k * 5, ty + 6, tx + 9 + k * 5, ty + TILE - 6, (a << 24) | 0xA070FF);
                 }
             }
-            case 3 -> {
+            case 2 -> {
                 for (int k = 0; k < 20; k++) {
                     float u = k / 19f;
                     int col = i == 0 ? 0xFF1A1A1A : Crew.lineColor(i, 1f - u);

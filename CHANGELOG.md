@@ -4,13 +4,12 @@
 
 ### ✨ Cosmetics window
 - **New Cosmetics tab** – its own window with **you, live**: drag to turn your character and see every cosmetic right away
-- **Wings** – feathered wings in Black, White, Abyss, Ember and Frost, with flap speed and size
 - **Aura** – petals, snow, ash, soul flames or spores spiralling from your feet up to your head, with amount and speed; leaves a fading trail when you walk
 - **Glint skin** – the enchantment shimmer over your whole character
 - **Line & bobber** moved here (Light Crew)
 - **Seen by other Light users** – your cosmetics are shared through Light's own small server (checked with your Minecraft profile key, nothing else stored); switch others' cosmetics off any time
 - Your look stays yours across launchers, instances and versions (one private token per PC); **Delete my look** removes it from the server
-- Cheap on purpose: a few textured feathers, Minecraft's own glint, a handful of petals – no particle clouds
+- Cheap on purpose: Minecraft's own glint, a handful of petals – no particle clouds
 
 ### 🎁 Light Wrapped
 - **Your fishing month and year** in five cards: sea creatures caught and time with a rod, your top sea creature (with its head), your best drop, your luck, and a summary card you can **save as an image**
@@ -23,10 +22,13 @@
 ### 🔧 Also new
 - `/light cosmetics` opens the window
 - Fishing animations only start where their sea creatures live (Backwater Bayou, Crimson Isle, Jerry's Workshop)
-- `/light api` – prepared for Light's Hypixel API key (your own fishing data)
 
 ### 🧪 Alpha builds
 <!-- newest first. Each "#### alpha.N" block is what GitHub and Discord show for that build. -->
+
+#### alpha.4
+- 🗑️ **Removed:** wings
+- 🗑️ **Removed:** `/light api` and the profile request Light sent every 10 minutes
 
 #### alpha.3
 - ✨ **New:** Light Wrapped – your fishing month and year in five cards, `/light wrapped` or History → Light Wrapped

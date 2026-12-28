@@ -87,7 +87,7 @@ All small, all movable, all on/off.
 
 ## 🖌️ Cosmetics
 
-- **Cosmetics window** – wings, aura, glint skin with a **live preview of you** (drag to turn) *(purely visual, only seen by Light users, never for money)*
+- **Cosmetics window** – aura, glint skin with a **live preview of you** (drag to turn) *(purely visual, only seen by Light users, never for money)*
 - **14 themes** – 8 free, 6 unlocked by achievements – for the menu and the HUDs
 - **Light Crew** – the team behind Light has its own fishing line and bobber look
 
@@ -114,7 +114,7 @@ Nothing else – no IP log, no chat, no stats. Entries without a change for **90
 | `/light` | Opens the menu |
 | `/light edit` | Move all HUDs at once |
 | `/light wrapped` | Your fishing month and year |
-| `/light cosmetics` | Wings, aura, glint skin, line and bobber – with a live preview of you |
+| `/light cosmetics` | Aura, glint skin, line and bobber – with a live preview of you |
 | `/light pvcheck` | Shows which sea creatures Light found in `/pv` |
 | `/tikipreview` | Test Wiki Tiki animation |
 | `/boapreview` | Test Titanoboa animation |
@@ -144,7 +144,7 @@ Nothing else – no IP log, no chat, no stats. Entries without a change for **90
 
 Light is **client-side only**. It does **not** send packets, automate anything, give a combat advantage or show hidden entities. It only shows information you already get and blocks **your own** click on the Bazaar sell button.
 
-**What goes online** – all optional, nothing about you is ever sent:
+**What goes online** – all optional, only what this table lists:
 
 | Feature | Asks | How often | Switch off |
 |---|---|---|---|
@@ -152,7 +152,6 @@ Light is **client-side only**. It does **not** send packets, automate anything, 
 | Sack value | Hypixel bazaar API (no key) | every 5–15 min | Bazaar |
 | Light Crew looks | [crew.json](https://github.com/Zeitlose12/light/blob/main/crew.json) on GitHub | every 5 min | Cosmetics |
 | Live looks & cosmetics | Light's own server `light-crew.grundsteuer.workers.dev` (Cloudflare, free) – reads the looks and cosmetics of Light users; you send only your own pick (when you change it), checked with your Minecraft profile key (the one Minecraft uses for chat) or, if chat keys are off, with a private token stored once per PC (Windows: %APPDATA%\.light) – your login never leaves your PC | every 5 min, every 30 s with someone with a look in your lobby | Cosmetics |
-| Your SkyBlock fishing data | Light's own server `light-crew.grundsteuer.workers.dev`, which asks the Hypixel API with Light's key (the key is never in the mod) – sea creature kills, fishing xp, sacks, active pet of **your own** profile | every 10 min while you play | Trackers (being prepared) |
 | Marina badge | Hypixel election API (no key) | every 30 min | HUDs |
 
 Everything off → Light never goes online.

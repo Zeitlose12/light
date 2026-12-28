@@ -149,9 +149,6 @@ public class TikiConfig {
     public int crewLine = 0;
     public int crewBobber = 0;
     /** Light cosmetics (Cosmetics window). -1 = off. */
-    public int cosWings = -1;
-    public float cosWingSpeed = 1.0f;
-    public float cosWingSize = 1.0f;
     public int cosAura = -1;
     public int cosAuraAmount = 14;
     public float cosAuraSpeed = 1.6f;
