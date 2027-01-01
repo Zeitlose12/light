@@ -102,7 +102,7 @@ jobs:
             echo '```'
             echo 'Built by GitHub Actions from this exact source code. Check your download with `sha256sum` (Linux/macOS) or `Get-FileHash` (Windows PowerShell).'
           } > notes.md
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         if: steps.ver.outputs.publish == 'true'
         with:
           tag_name: v${{ steps.ver.outputs.version }}
